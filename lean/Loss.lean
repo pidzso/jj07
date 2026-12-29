@@ -683,11 +683,203 @@ theorem cycle_bound {n : ℕ} {C : Finset (ℤ × ℤ)} (h : IsInducedCycle n C)
     C.card ≤ b n :=
   system_bound (h.isSystem h4) h.1
 
+/-! ### The upper bound of Theorem A from the structure theorem
+
+Theorem 4.1 of the paper (the structure theorem) is not proved here. Its statement for the board of
+side `n` is the proposition `Structure n`, and the theorems of this section have it as a named
+hypothesis. The definitions `a`, `dring` and `outer` have the same text as in `Cycles.lean`. -/
+
+/-- The greatest number of cells of an induced cycle on the board of side `n`. -/
+noncomputable def a (n : ℕ) : ℕ :=
+  sSup {L : ℕ | ∃ C : Finset (ℤ × ℤ), IsInducedCycle n C ∧ C.card = L}
+
+/-- The D-ring: all cells of level 0 except the four corner cells and (2,0), (3,0), (4,0),
+together with (2,1) and (4,1). -/
+def dring (n : ℕ) : Finset (ℤ × ℤ) :=
+  ((board n).filter fun p => level n p = 0 ∧ p ∉ ({(0, 0), (0, (n : ℤ) - 1), ((n : ℤ) - 1, 0),
+    ((n : ℤ) - 1, (n : ℤ) - 1), (2, 0), (3, 0), (4, 0)} : Finset (ℤ × ℤ))) ∪ {(2, 1), (4, 1)}
+
+/-- The cells of `C` of the levels 0 and 1. -/
+def outer (n : ℕ) (C : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) := C.filter fun p => level n p ≤ 1
+
+/-- The eight symmetries of the board of side `n`. -/
+def syms (n : ℕ) : List (ℤ × ℤ → ℤ × ℤ) :=
+  [fun p => p, fun p => ((n : ℤ) - 1 - p.1, p.2), fun p => (p.1, (n : ℤ) - 1 - p.2),
+    fun p => ((n : ℤ) - 1 - p.1, (n : ℤ) - 1 - p.2), fun p => (p.2, p.1),
+    fun p => ((n : ℤ) - 1 - p.2, p.1), fun p => (p.2, (n : ℤ) - 1 - p.1),
+    fun p => ((n : ℤ) - 1 - p.2, (n : ℤ) - 1 - p.1)]
+
+/-- Every component of `S` has a cell of level 0 or 1: every non-empty part of `S` that contains
+with each of its cells the neighbors of this cell in `S` (a union of components) has such a
+cell. -/
+def Reaches (n : ℕ) (S : Finset (ℤ × ℤ)) : Prop :=
+  ∀ P : Finset (ℤ × ℤ), P ⊆ S → P.Nonempty → (∀ p ∈ P, ∀ q ∈ S, King p q → q ∈ P) →
+    ∃ p ∈ P, level n p ≤ 1
+
+/-- The statement of Theorem 4.1 for the board of side `n`: a system (non-empty) with at least
+`b n - 2` cells, each component of which has a cell of level 0 or 1, has exactly `b n - 2` cells,
+is a single cycle, and up to a symmetry of the board its cells of the levels 0 and 1 are the
+D-ring. The paper proves it for `n = 1 mod 4`, `n ≥ 13`, and `n = 2 mod 4`, `n ≥ 14`. -/
+def Structure (n : ℕ) : Prop :=
+  ∀ U : Finset (ℤ × ℤ), U ⊆ board n → U.Nonempty → IsSystem U → Reaches n U →
+    b n - 2 ≤ U.card →
+      U.card = b n - 2 ∧ IsInducedCycle n U ∧ ∃ σ ∈ syms n, outer n U = (dring n).image σ
+
+/-- Equation (3) of the paper. -/
+theorem b_sub_four {n : ℕ} (hn : 4 ≤ n) : b n = b (n - 4) + 4 * (n - 2) := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+  have := b_step k
+  rw [Nat.add_sub_cancel]
+  omega
+
+theorem king_shift (p q : ℤ × ℤ) (d : ℤ) :
+    King (p.1 - d, p.2 - d) (q.1 - d, q.2 - d) ↔ King p q := by
+  rw [king_iff, king_iff]
+  constructor <;> intro h <;> dsimp only at h ⊢ <;> omega
+
+/-- An induced cycle without cells of the levels 0 and 1 is, moved by (-2,-2), an induced cycle
+on the board of side `n - 4`. -/
+theorem IsInducedCycle.inner {n : ℕ} {C : Finset (ℤ × ℤ)} (h : IsInducedCycle n C)
+    (hl : ∀ p ∈ C, 2 ≤ level n p) :
+    IsInducedCycle (n - 4) (C.image fun p => (p.1 - 2, p.2 - 2)) ∧
+      (C.image fun p : ℤ × ℤ => (p.1 - 2, p.2 - 2)).card = C.card := by
+  obtain ⟨hB, L, hL, f, inj, mem, adj⟩ := h
+  have hinj : Function.Injective fun p : ℤ × ℤ => (p.1 - 2, p.2 - 2) := by
+    intro p q hpq
+    simp only [Prod.mk.injEq] at hpq
+    exact Prod.ext (by omega) (by omega)
+  refine ⟨⟨?_, L, hL, fun i => ((f i).1 - 2, (f i).2 - 2), fun i j hij => inj (hinj hij), ?_, ?_⟩,
+    Finset.card_image_of_injective _ hinj⟩
+  · intro q hq
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hq
+    have h1 := hB hp
+    have h2 := hl p hp
+    unfold board at h1 ⊢
+    rw [Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc] at h1 ⊢
+    unfold level at h2
+    dsimp only
+    omega
+  · intro c
+    constructor
+    · intro hc
+      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hc
+      obtain ⟨i, rfl⟩ := (mem p).1 hp
+      exact ⟨i, rfl⟩
+    · rintro ⟨i, rfl⟩
+      exact Finset.mem_image.2 ⟨f i, (mem _).2 ⟨i, rfl⟩, rfl⟩
+  · intro i j
+    rw [← adj i j]
+    exact king_shift (f i) (f j) 2
+
+/-- From the proof of Theorem A: an induced cycle with at least `b n - 2` cells on the board of
+side `n ≥ 5` has a cell of level 0 or 1, since otherwise it has at most `b (n - 4)` cells. -/
+theorem IsInducedCycle.exists_outer {n : ℕ} (hn : 5 ≤ n) {C : Finset (ℤ × ℤ)}
+    (h : IsInducedCycle n C) (hc : b n - 2 ≤ C.card) : ∃ p ∈ C, level n p ≤ 1 := by
+  by_contra hne
+  push Not at hne
+  have hl : ∀ p ∈ C, 2 ≤ level n p := fun p hp => by have := hne p hp; omega
+  obtain ⟨h1, h2⟩ := h.inner hl
+  have e := b_sub_four (n := n) (by omega)
+  have h4 : 4 ≤ C.card := by omega
+  have := cycle_bound h1 (by rw [h2]; exact h4)
+  rw [h2] at this
+  omega
+
+/-- An induced cycle has one component; so with at least `b n - 2` cells it satisfies the
+condition on the components in Theorem 4.1. -/
+theorem IsInducedCycle.reaches {n : ℕ} (hn : 5 ≤ n) {C : Finset (ℤ × ℤ)}
+    (h : IsInducedCycle n C) (hc : b n - 2 ≤ C.card) : Reaches n C := by
+  intro P hP hne hcl
+  obtain ⟨p, hp, hlev⟩ := h.exists_outer hn hc
+  refine ⟨p, ?_, hlev⟩
+  obtain ⟨_, L, hL, f, inj, mem, adj⟩ := h
+  have : NeZero L := ⟨by omega⟩
+  obtain ⟨q, hq⟩ := hne
+  obtain ⟨i, rfl⟩ := (mem q).1 (hP hq)
+  have step : ∀ k : ℕ, f (i + k) ∈ P := by
+    intro k
+    induction k with
+    | zero => simpa using hq
+    | succ k ih =>
+      have hk : King (f (i + k)) (f (i + k + 1)) := (adj _ _).2 (Or.inl rfl)
+      have := hcl _ ih _ ((mem _).2 ⟨_, rfl⟩) hk
+      rwa [Nat.cast_succ, ← add_assoc]
+  obtain ⟨j, rfl⟩ := (mem p).1 hp
+  have := step (j - i).val
+  rwa [ZMod.natCast_zmod_val, add_sub_cancel] at this
+
+/-- The upper bound of Theorem A, from Theorem 4.1: no induced cycle on the board of side `n` has
+more than `b n - 2` cells. -/
+theorem card_le_of_structure {n : ℕ} (hn : 5 ≤ n) (hS : Structure n) {C : Finset (ℤ × ℤ)}
+    (h : IsInducedCycle n C) : C.card ≤ b n - 2 := by
+  by_contra hlt
+  have hc : b n - 2 ≤ C.card := by omega
+  have e := b_sub_four (n := n) (by omega)
+  have h4 : 4 ≤ C.card := by omega
+  have hne : C.Nonempty := Finset.card_pos.1 (by omega)
+  have := (hS C h.1 hne (h.isSystem h4) (h.reaches hn hc) hc).1
+  omega
+
+theorem card_le_a {n : ℕ} {C : Finset (ℤ × ℤ)} (h : IsInducedCycle n C) : C.card ≤ a n := by
+  refine le_csSup ⟨(board n).card, ?_⟩ ⟨C, h, rfl⟩
+  rintro _ ⟨D, hD, rfl⟩
+  exact Finset.card_le_card hD.1
+
+theorem a_le_of_structure {n : ℕ} (hn : 5 ≤ n) (hS : Structure n) : a n ≤ b n - 2 := by
+  unfold a
+  rcases Set.eq_empty_or_nonempty
+    {L : ℕ | ∃ C : Finset (ℤ × ℤ), IsInducedCycle n C ∧ C.card = L} with h0 | h0
+  · rw [h0, csSup_empty]
+    exact bot_le
+  · refine csSup_le h0 ?_
+    rintro _ ⟨C, hC, rfl⟩
+    exact card_le_of_structure hn hS hC
+
+/-- Theorem A in the form `a n = b n - 2`, from Theorem 4.1 (`hS`) and a cycle with `b n - 2`
+cells (`hex`). -/
+theorem theoremA_of_structure {n : ℕ} (hn : 5 ≤ n) (hS : Structure n)
+    (hex : ∃ C : Finset (ℤ × ℤ), IsInducedCycle n C ∧ C.card = b n - 2) : a n = b n - 2 := by
+  obtain ⟨C, hC, hc⟩ := hex
+  exact le_antisymm (a_le_of_structure hn hS) (hc ▸ card_le_a hC)
+
+/-- Theorem A for `n = 1 mod 4`, `n ≥ 13`, from Theorem 4.1 (`hS`). The hypothesis `hex` is
+proved in `Cycles.lean` (`exists_cycle_one`). -/
+theorem theoremA_one {n : ℕ} (h1 : n % 4 = 1) (hn : 13 ≤ n) (hS : Structure n)
+    (hex : ∃ C : Finset (ℤ × ℤ), IsInducedCycle n C ∧ 2 * C.card + 5 = n ^ 2) :
+    a n = (n ^ 2 - 5) / 2 := by
+  obtain ⟨C, hC, hc⟩ := hex
+  have hb : b n - 2 = (n ^ 2 - 5) / 2 := by
+    unfold b
+    rw [ite_eq_left (by omega)]
+    omega
+  rw [← hb]
+  exact theoremA_of_structure (by omega) hS ⟨C, hC, by omega⟩
+
+/-- Theorem A for `n = 2 mod 4`, `n ≥ 14`, from Theorem 4.1 (`hS`). The hypothesis `hex` is
+proved in `Cycles.lean` (`exists_cycle_two`). -/
+theorem theoremA_two {n : ℕ} (h1 : n % 4 = 2) (hn : 14 ≤ n) (hS : Structure n)
+    (hex : ∃ C : Finset (ℤ × ℤ), IsInducedCycle n C ∧ 2 * C.card + 6 = n ^ 2) :
+    a n = n ^ 2 / 2 - 3 := by
+  obtain ⟨C, hC, hc⟩ := hex
+  have hb : b n - 2 = n ^ 2 / 2 - 3 := by
+    unfold b
+    rw [ite_eq_right (by omega), ite_eq_left h1]
+    omega
+  rw [← hb]
+  exact theoremA_of_structure (by omega) hS ⟨C, hC, by omega⟩
+
 #print axioms local_check
 #print axioms ring_loss
 #print axioms edge_bound_all
 #print axioms edge_bound
 #print axioms system_bound
 #print axioms cycle_bound
+#print axioms b_sub_four
+#print axioms IsInducedCycle.exists_outer
+#print axioms card_le_of_structure
+#print axioms a_le_of_structure
+#print axioms theoremA_of_structure
+#print axioms theoremA_one
+#print axioms theoremA_two
 
 end KingLoss

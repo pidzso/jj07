@@ -84,7 +84,7 @@ The two programs have no search code in common.
 
 ## Lean formalization
 
-The folder `lean` holds two Lean 4 files (Lean 4.36.0 with Mathlib) that prove part of the results: `Cycles.lean` the two explicit cycles for n = 13 and 14, the step from side n to side n+4 in the proof of Lemma 9.1, and the lower bound of Theorem A for all n >= 13; `Loss.lean` that the loss of a ring is not negative (part of Lemma 2.1) and Proposition 2.2. The upper bounds of Theorem A, the structure theorem and Theorem B are not formalized. `lean/README.md` lists the theorems with the statements of the paper, the definitions, and how to compile the files.
+The folder `lean` holds two Lean 4 files (Lean 4.36.0 with Mathlib) that prove part of the results: `Cycles.lean` the two explicit cycles for n = 13 and 14, the step from side n to side n+4 in the proof of Lemma 9.1, and the lower bound of Theorem A for all n >= 13; `Loss.lean` that the loss of a ring is not negative (part of Lemma 2.1), Proposition 2.2, and the deduction of Theorem A for n >= 13 from the structure theorem (Theorem 4.1), whose statement is a named hypothesis there and is not proved. The structure theorem itself, the cases n = 9 and n = 10 of Theorem A, and Theorem B are not formalized. `lean/README.md` lists the theorems with the statements of the paper, the definitions, and how to compile the files.
 
 ## Exact arithmetic
 
