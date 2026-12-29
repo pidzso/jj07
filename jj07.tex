@@ -1,0 +1,552 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\step}[1]{\refstepcounter{theorem}\par\medskip\noindent\textbf{\thetheorem.\ #1.}\enspace}
+\newcommand{\R}[2]{\foreach \p/\q in {#2}{\fill (\p,#1) rectangle (\q+1,#1+1);}}
+\newcommand{\brd}[1]{\draw[white,line width=0.3pt] (0,0) grid[step=1] (#1,#1);\draw[black!60,line width=0.4pt] (0,0) rectangle (#1,#1);}
+\newcommand{\inn}[2]{\draw[black!60,line width=0.4pt,densely dashed] (#1,#1) rectangle (#2,#2);}
+\newcommand{\Lb}[4][white]{\node[text=#1,inner sep=0pt,font=\fontsize{6}{6}\selectfont] at (#2+0.5,#3+0.5) {$#4$};}
+\newcommand{\del}[2]{\draw[red!85!black,line width=0.8pt] (#1+0.12,#2+0.12)--(#1+0.88,#2+0.88) (#1+0.12,#2+0.88)--(#1+0.88,#2+0.12);}
+\newcommand{\add}[2]{\draw[blue!80!black,line width=0.8pt] (#1+0.12,#2+0.12) rectangle (#1+0.88,#2+0.88);}
+\colorlet{rng}{black!75}\colorlet{ins}{black!32}\colorlet{rnglight}{black!32}\colorlet{insdark}{black!65}
+\setlength{\intextsep}{9pt plus 2pt}\setlength{\textfloatsep}{12pt plus 2pt}\setlength{\abovecaptionskip}{5pt}\setlength{\leftmargini}{2.4em}
+
+\title{The longest induced cycles of the king graph on square boards}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The king graph of side $n$ has the cells of an $n\times n$ board as vertices, and two cells are adjacent if a king can move from one to the other. Beluhov determined the greatest length $a(n)$ of an induced cycle in this graph for $n\equiv0$ and $n\equiv3\pmod4$, and left the two other classes open. We prove that $a(n)=(n^2-5)/2$ for $n\equiv1\pmod4$, $n\ge9$, and $a(n)=n^2/2-3$ for $n\equiv2\pmod4$, $n\ge10$; so there is a formula for $a(n)$ for every $n\ge7$. We also determine the longest cycles. For $n\equiv1\pmod4$, $n\ge13$, there are exactly $69$ of them up to symmetry, and for $n\equiv2\pmod4$, $n\ge14$, exactly $72$. None of them has a non-trivial symmetry, and up to symmetry all cycles of one side $n$ agree outside a central square of side $9$ or $10$. The starting values $13$ and $14$ are least possible. This confirms what Beluhov's experimental data suggested. The proof is an induction from $n-4$ to $n$ for unions of pairwise non-adjacent induced cycles. The induction step is done by hand, and the starting cases are complete enumerations by computer.
+\end{abstract}
+
+\noindent\textbf{Keywords:} king graph, induced cycle, chordless cycle, snake, chessboard problem, enumeration.
+
+\noindent\textbf{MSC 2020:} 05C38 (primary); 05C30, 05C35 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+A king walks on an $n\times n$ chessboard and returns to its first cell. It never steps on a cell twice, and whenever two visited cells are a king's move apart, it has moved directly between them. How long can such a walk be, and what does a longest one look like? In this paper we answer both questions for the two classes of $n$ modulo $4$ that were open.
+
+\subsection{The question and the results}
+
+The \emph{board} of side $n$ is the set of the cells $(x,y)$ with integers $0\le x,y\le n-1$; we view $(x,y)$ as the unit square with lower left corner $(x,y)$, and columns and rows as usual. Two different cells are \emph{neighbors} if they share a point, that is, if a king can move from one to the other. This defines the \emph{king graph} of side $n$. A cycle in a graph is \emph{induced} (or chordless) if two of its vertices are adjacent only when they are consecutive on the cycle. We identify an induced cycle with the set of its cells; its length is the number of its cells. Let $a(n)$ be the greatest length of an induced cycle in the king graph of side~$n$.
+
+Induced paths and cycles are also called snakes. The best-known case is the hypercube, where one speaks of the snake-in-the-box and the coil-in-the-box problem; there the greatest lengths are known only up to dimension $8$, see the survey \cite[Section~3.15]{Mutze}. For the king graph, Knuth treated the $8\times8$ board (\cite[Exercise 7.2.2.1--172]{Knuth}, as quoted in \cite{Beluhov}), and Beluhov \cite{Beluhov} determined the longest induced paths for all $n$. For cycles he found that the behavior depends on $n$ modulo $4$, and he settled two classes \cite[Theorems 7.1 and 7.2]{Beluhov}: $a(n)=n^2/2-1$ for $n\equiv0\pmod4$, $n\ge8$, where there are exactly six longest cycles up to symmetry, and $a(n)=(n^2-1)/2$ for $n\equiv3\pmod4$. For the other two classes the upper bounds of that paper ``all go through as before'', but the constructions do not, and ``the gap which opens between the two appears to be difficult to close'' \cite[Section~7]{Beluhov}. Our first result closes this gap.
+
+\begin{mainthm}\label{thm:A}
+If $n\equiv1\pmod4$ and $n\ge9$, then $a(n)=(n^2-5)/2$. If $n\equiv2\pmod4$ and $n\ge10$, then $a(n)=n^2/2-3$.
+\end{mainthm}
+
+Together with \cite[Theorems 7.1 and 7.2]{Beluhov} this gives, for every $n\ge7$,
+\[
+a(n)=\begin{cases} n^2/2-1 & n\equiv0\pmod4,\\ (n^2-5)/2 & n\equiv1\pmod4,\\ n^2/2-3& n\equiv2\pmod4,\\ (n^2-1)/2 & n\equiv3\pmod4.\end{cases}
+\]
+The smaller values are $a(2),\dots,a(6)=3,4,8,12,16$ \cite{OEIS}, so the formulas for the classes $1$ and $2$ fail at $n=5$ and $n=6$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.25cm,y=0.25cm]
+\begin{scope}
+\begin{scope}[color=rng]\R{0}{1/1,5/11}\R{1}{0/0,2/2,4/4,12/12}\foreach \y in {2,...,11}{\R{\y}{0/0,12/12}}\R{12}{1/11}\end{scope}
+\begin{scope}[color=ins]\R{2}{2/2,4/4,7/7,9/9}\R{3}{2/2,4/4,6/6,8/8,10/10}\R{4}{2/2,4/4,6/6,10/10}\R{5}{2/2,4/4,7/7,10/10}\R{6}{2/2,5/5,8/8,10/10}\R{7}{2/2,4/4,8/8,10/10}\R{8}{2/2,5/7,10/10}\R{9}{2/2,10/10}\R{10}{3/9}\end{scope}
+\brd{13}
+\end{scope}
+\begin{scope}[xshift=4.3cm]
+\begin{scope}[color=rng]\R{0}{1/1,5/12}\R{1}{0/0,2/2,4/4,13/13}\foreach \y in {2,...,12}{\R{\y}{0/0,13/13}}\R{13}{1/12}\end{scope}
+\begin{scope}[color=ins]\R{2}{2/2,4/4,7/7,10/10}\R{3}{2/2,4/4,6/6,8/9,11/11}\R{4}{2/2,4/4,6/6,11/11}\R{5}{2/2,4/4,6/6,11/11}\R{6}{2/2,4/4,6/6,8/8,11/11}\R{7}{2/2,4/4,7/7,9/9,11/11}\R{8}{2/2,4/4,9/9,11/11}\R{9}{2/2,5/8,11/11}\R{10}{2/2,11/11}\R{11}{3/10}\end{scope}
+\brd{14}
+\end{scope}
+\begin{scope}[xshift=8.85cm]
+\begin{scope}[color=rng]\R{0}{1/1,5/19}\R{1}{0/0,2/2,4/4,20/20}\R{2}{0/0,2/2,4/4,7/17,20/20}\R{3}{0/0,2/2,4/4,6/6,18/18,20/20}\R{4}{0/0,2/2,4/4,6/6,9/15,18/18,20/20}\R{5}{0/0,2/2,4/4,6/6,8/8,16/16,18/18,20/20}\foreach \y in {6,...,15}{\R{\y}{0/0,2/2,4/4,16/16,18/18,20/20}}\R{16}{0/0,2/2,5/15,18/18,20/20}\R{17}{0/0,2/2,18/18,20/20}\R{18}{0/0,3/17,20/20}\R{19}{0/0,20/20}\R{20}{1/19}\end{scope}
+\begin{scope}[color=ins]\R{6}{6/6,8/8,11/11,13/13}\R{7}{6/6,8/8,10/10,12/12,14/14}\R{8}{6/6,8/8,10/10,14/14}\R{9}{6/6,8/8,11/11,14/14}\R{10}{6/6,9/9,12/12,14/14}\R{11}{6/6,8/8,12/12,14/14}\R{12}{6/6,9/11,14/14}\R{13}{6/6,14/14}\R{14}{7/13}\end{scope}
+\brd{21}
+\end{scope}
+\end{tikzpicture}
+\caption{Longest induced cycles for $n=13$ (length $82$), $n=14$ (length $95$) and $n=21$ (length $218$). Dark: the frame $F_n$. For $n=13$ and $n=14$ it is the D-ring; for $n=21$ it covers all levels outside the central square of side~$9$.}\label{fig:cycles}
+\end{figure}
+
+Our second result describes the longest cycles. The \emph{level} of a cell is its distance $\min(x,y,n-1-x,n-1-y)$ to the border. The cells of level at least $i$ form the \emph{concentric board} of side $n-2i$, on which we use its own coordinates where this is said. The eight \emph{symmetries} are those of the square. The \emph{D-ring} of a board of side at least $9$ consists of all cells of level $0$ except the four corner cells and $(2,0)$, $(3,0)$, $(4,0)$, together with the two cells $(2,1)$, $(4,1)$ of level~$1$. Put $n^*=13$ and $\mu=69$ if $n$ is odd, $n^*=14$ and $\mu=72$ if $n$ is even. For $n\equiv n^*\pmod4$, $n\ge n^*$, let $F_n$ be the following set of cells of the levels $0,1,\dots,(n-n^*)/2+1$. Its cells of levels $0$ and $1$ are the D-ring. For every even $i$ with $2\le i\le(n-n^*)/2$ its cells of levels $i$ and $i+1$ are, in the coordinates of the concentric board of side $n-2i$, the D-ring of this board with the cell $(1,0)$ replaced by the two cells $(0,0)$ and $(2,0)$. See Figure~\ref{fig:cycles}. Reflected at the diagonal $x=y$, $F_n$ is the set $D_n$ of \cite[Section~7]{Beluhov}.
+
+\begin{mainthm}\label{thm:B}
+Let $n\equiv1\pmod4$, $n\ge13$, or $n\equiv2\pmod4$, $n\ge14$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[\textup{(a)}] Up to a symmetry of the board, every longest induced cycle of the king graph of side $n$ coincides with $F_n$ outside the concentric board of side $n^*-4$, that is, of side $9$ if $n$ is odd and $10$ if $n$ is even.
+\item[\textup{(b)}] There are exactly $8\mu$ longest induced cycles, that is $552$ if $n$ is odd and $576$ if $n$ is even. None of them has a non-trivial symmetry, so there are $\mu$ of them up to symmetry, $69$ and $72$.
+\item[\textup{(c)}] The bounds $13$ and $14$ are least possible: for $n=9$ and $n=10$ not every longest induced cycle contains an image of the D-ring. For $n=9$ there are $1260$ longest induced cycles, $166$ up to symmetry, and only $216$ contain an image of the D-ring; for $n=10$ there are $640$, $80$ up to symmetry, and only $208$ contain one.
+\end{itemize}
+\end{mainthm}
+
+In \cite{Beluhov} a class $\mathcal N_r=\{n:n\equiv r\pmod4\}$ is said to \emph{crystallize} at $n^*$ if statement (a) holds for every $n\in\mathcal N_r$, $n\ge n^*$, with the set $D_n$ formed for this $n^*$ in place of $F_n$. The class $\mathcal N_0$ crystallizes at $12$ \cite[Section~7]{Beluhov}. Beluhov ``finds it reasonably plausible'' that $\mathcal N_1$ and $\mathcal N_2$ crystallize as well, and reports that experimental data suggests that ``perhaps'' this happens at $13$ and $14$, with the lengths of Theorem~\ref{thm:A} and with $69$ and $72$ cycles up to symmetry. Theorem~\ref{thm:B} confirms all of this. To our knowledge neither the lengths nor the structure or the numbers were proved before. The entry A357501 of the On-Line Encyclopedia of Integer Sequences \cite{OEIS} lists $a(n)$ for $n\le17$, where the values for $9\le n\le17$ were computed by Howroyd, and gives the two formulas of Theorem~\ref{thm:A} (for $n\ge13$ and $n\ge14$) as suggested by Beluhov's data.
+
+\subsection{Outline of the proof}\label{sec:outline}
+
+For odd $n$ put $b(n)=(n^2-1)/2$, for $n\equiv2\pmod4$ put $b(n)=n^2/2-1$, and for $n\equiv0\pmod4$ put $b(n)=n^2/2$. We prove a statement on a larger class of sets. A \emph{system} is a non-empty set $U$ of cells in which every cell has exactly two neighbors in $U$, and these two are not neighbors of each other. So $U$ is a union of disjoint induced cycles of length at least $4$ without neighbors between different cycles, its \emph{components}. An induced cycle of length at least $4$ is a system with one component. The main tool is Theorem~\ref{thm:structure}: \emph{for $n$ as in Theorem~\ref{thm:B}, a system with at least $b(n)-2$ cells, each component of which has a cell of level $0$ or $1$, has exactly $b(n)-2$ cells, is a single cycle, and contains an image of the D-ring as its set of cells of levels $0$ and~$1$.} Some condition on the components is needed: the border layers without corner cells of the concentric boards of sides $n,n-4,\dots,5$ form a system with $b(n)$ cells for $n\equiv1\pmod4$. Theorems~\ref{thm:A} and~\ref{thm:B} follow quickly from Theorem~\ref{thm:structure}. Its proof is an induction from $n-4$ to $n$, and it runs as follows.
+
+\emph{Loss.} Cut the board into the concentric rings of width $2$ and a central square. We assign to each ring a \emph{loss}, a non-negative integer, such that the losses add up to $b(n)-|U|$, apart from a term of the central square (Section~\ref{sec:loss}). The loss of a ring is itself a sum of non-negative integers, one for each component of $U$ in the ring and one for each point of a certain closed line, the track, that $U$ does not touch. So if $|U|\ge b(n)-2$, the total loss is at most $2$, and each irregularity has a price. Almost every case of the proof ends when prices of at least $3$ have been found.
+
+\emph{Strands and gaps.} We cut off the outer ring. The part of $U$ in the ring consists of $c$ paths, the \emph{strands}, which follow each other round the board. Between consecutive strands there is a \emph{gap}. At a gap two ends of strands turn inward, so the part $T$ of $U$ on the inner board of side $n-4$ is a union of paths, with two ends, called $e$ and $e'$, near each gap (Figure~\ref{fig:strands}, left).
+
+\emph{The move.} At each gap we join the paths of $T$ again: we delete $e$ and $e'$ and fill the space between them by a straight piece in the border layer of the inner board (Figure~\ref{fig:strands}, right). The number of cells falls by at most one per gap, and a count shows that the result $U'$ has at least $b(n-4)-2$ cells. If $U'$ is a system, the induction hypothesis applies to it. It says that $U'$ has the D-ring as its outer part, and from this one reads off that $U$ had one gap, at one place only, and that $U$ also has the D-ring as its outer part.
+
+\emph{The cases.} The move works if $e$ and $e'$ turn straight into the inner board and nothing of $T$ lies between them. If an end turns sideways, a point of the track of the inner board is covered only once or not at all, and the outer ring of the inner board has a loss. If a cell of $T$ lies between $e$ and $e'$, its two neighbors are forced further inward, and there they cause a loss in the next ring. Sections~\ref{sec:entries} to~\ref{sec:dents} find the few situations that cost at most $2$, and Section~\ref{sec:moves} gives a modified move for each of them.
+
+The induction step, the bijection between the longest cycles of sides $n$ and $n-4$, and all deductions are proved by hand. The starting cases $n=13$ and $n=14$, and the statements on $n=9$ and $n=10$, are complete enumerations by computer, described in Section~\ref{sec:comp}. Section~\ref{sec:longest} contains the proofs of the two main theorems, and Section~\ref{sec:open} some open questions.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.3cm,y=0.3cm]
+\begin{scope}
+\begin{scope}[color=blue!65!black]\R{0}{5/5,7/11}\R{1}{4/4,6/6,12/12}\foreach \y in {2,...,9}{\R{\y}{12/12}}\R{10}{1/1,12/12}\R{11}{0/0,12/12}\R{12}{1/11}\end{scope}
+\begin{scope}[color=orange!90!black]\R{0}{1/1}\R{1}{0/0,2/2}\foreach \y in {2,...,7}{\R{\y}{0/0}}\R{8}{1/1}\end{scope}
+\begin{scope}[color=ins]\R{2}{2/2,4/4,8/9}\R{3}{2/2,5/5,7/7,10/10}\R{4}{3/3,5/5,8/8,10/10}\R{5}{2/2,6/6,8/8,10/10}\R{6}{3/5,8/8,10/10}\R{7}{8/8,10/10}\R{8}{2/7,10/10}\R{9}{10/10}\R{10}{2/9}\end{scope}
+\brd{13}
+\foreach \x in {1,...,12}{\fill[red!85!black] (\x,1) circle (1pt) (\x,12) circle (1pt) (1,\x) circle (1pt) (12,\x) circle (1pt);}
+\Lb[black]{2}{2}{e}\Lb[black]{4}{2}{e'}
+\end{scope}
+\begin{scope}[xshift=5.6cm]
+\begin{scope}[color=rnglight]\R{0}{1/1,5/15}\R{1}{0/0,2/2,4/4,16/16}\foreach \y in {2,...,15}{\R{\y}{0/0,16/16}}\R{16}{1/15}\end{scope}
+\begin{scope}[color=insdark]\R{2}{2/2,4/4,7/13}\R{3}{2/2,4/4,6/6,14/14}\R{4}{2/2,4/4,6/6,9/9,11/11,14/14}\R{5}{2/2,4/4,6/6,8/8,10/10,12/12,14/14}\R{6}{2/2,4/4,6/6,8/8,12/12,14/14}\R{7}{2/2,4/4,6/6,9/9,12/12,14/14}\R{8}{2/2,4/4,7/7,10/10,12/12,14/14}\R{9}{2/2,4/4,6/6,10/10,12/12,14/14}\R{10}{2/2,4/4,7/9,12/12,14/14}\R{11}{2/2,4/4,12/12,14/14}\R{12}{2/2,5/11,14/14}\R{13}{2/2,14/14}\R{14}{3/13}\end{scope}
+\brd{17}\inn{2}{15}
+\Lb[black]{2}{1}{v}\Lb[black]{4}{1}{v'}\del{2}{2}\del{4}{2}\add{3}{2}
+\end{scope}
+\end{tikzpicture}
+\caption{Left: an induced cycle for $n=13$ with $b(13)-3=81$ cells. The dots are the points of the track. The cells of levels $0$ and $1$ form two strands (blue and orange), and there are two gaps of width $0$; $e$ and $e'$ belong to the lower one. Right: the move for a longest cycle with $n=17$. The outer ring is light, the dashed line bounds the inner board; crosses mark the two deleted cells and the frame marks the added one. The result is the cycle for $n=13$ in Figure~\ref{fig:cycles}.}\label{fig:strands}
+\end{figure}
+
+\subsection{Related work}
+
+Beluhov's proofs for the classes $0$ and $3$ compare an induced cycle with a Hamiltonian cycle of a grid graph of half the side; for the other two classes this side is odd and there is no Hamiltonian cycle. Our method is different. The upper bound $(n^2-1)/2$ for odd $n$ is contained in his argument for paths, where it comes from a covering of the board by weighted blocks \cite[Section~4]{Beluhov}. New are, to our knowledge, the formula for the loss of a ring (Lemma~\ref{lem:loss}), which treats all $n$ in the same way, and the induction on systems. Sets of cells in which every cell has at most two neighbors were also studied by Ionascu, Pritikin and Wright \cite{IPW}, who show that the greatest density of such sets on large boards tends to $1/2$, and who treat the same question for other degrees.
+
+\section{The loss of a ring}\label{sec:loss}
+
+Call a set $S$ of cells \emph{sparse} if no three cells of $S$ are pairwise neighbors and every cell of $S$ has at most two neighbors in $S$. An \emph{edge} of $S$ is a pair of neighbors in $S$. A system is sparse, and so are all its subsets; a system $U$ has $|U|$ edges.
+
+Let $S$ be a sparse set on a board of side $N\ge4$. The \emph{outer ring} $R$ consists of the cells of levels $0$ and $1$, the \emph{inner board} of the other cells; its side is $N-4$. The \emph{track} $M$ is the closed line of the $4(N-2)$ lattice points at distance $1$ from the border of the board. The \emph{loss} of $S$ is
+\[
+\ell(S)=4(N-2)-(\text{number of edges of $S$ with at least one end in $R$}).
+\]
+A lattice point lies in at most two cells of $S$, since cells that share a point are pairwise neighbors. The \emph{corner cells} are $(0,0)$ and its images, the \emph{diagonal cells} are $(1,1)$ and its images. A corner cell contains one point of $M$, a diagonal cell three, every other cell of $R$ two (both $(x,0)$ and $(x,1)$ contain $(x,1)$ and $(x+1,1)$), and a cell of the inner board none. A point of $M$ is \emph{free} if it lies in no cell of $S$. An \emph{own point} of a cell $w\in S$ is a point of $M$ that lies in $w$ and in no other cell of $S$.
+
+A component $P$ of $S\cap R$ is a path (possibly one cell) or a cycle. Let $\kappa(P)$ and $\delta(P)$ be the numbers of corner cells and of diagonal cells in $P$, $\omega(P)$ the number of own points of its cells, and $q(P)$ the number of edges from $P$ to the inner board. For a path these edges start at end cells of $P$, so $q(P)\le2$; for a cycle $q(P)=0$. Put
+\[
+h(P)=\tfrac12\bigl(\omega(P)+\delta(P)-\kappa(P)\bigr)+1-q(P)\ \text{ for a path},\qquad h(P)=\tfrac12\bigl(\omega(P)+\delta(P)-\kappa(P)\bigr)\ \text{ for a cycle}.
+\]
+
+An edge $\{(x,0),(x,1)\}$ of $S$ with $1\le x\le N-2$, or an image of it, is \emph{upright}, and the edge $\{(1,2),(2,1)\}$, or an image of it, is \emph{skew}. An end cell of a path with at least two cells is \emph{loose} if it has no neighbor in $S$ in the inner board, is not a corner cell and is not the cell of level $0$ of an upright edge. Let $z(P)$ be the number of skew edges and $\lambda(P)$ the number of loose end cells of $P$, with $\lambda(P)=0$ for a cycle. In the proof of the next lemma we show that
+\begin{equation}\label{eq:h}
+h(P)=\delta(P)+z(P)+\lambda(P)\qquad\text{for every $P$ with at least two cells.}
+\end{equation}
+
+\begin{lemma}\label{lem:loss}
+\textup{(i)} $\ell(S)=g+\sum_Ph(P)$, where $g$ is the number of free points of $M$ and $P$ runs over the components of $S\cap R$.
+\textup{(ii)} $h(P)$ is an integer and $h(P)\ge\delta(P)\ge0$. In particular $h(P)\ge1$ if $P$ contains a diagonal cell.
+\end{lemma}
+
+\begin{proof}
+(i) Count the pairs of a cell of $S\cap R$ and a point of $M$ in it: $2|S\cap R|+\sum(\delta(P)-\kappa(P))=2(4(N-2)-g)-\sum\omega(P)$. The edges with an end in $R$ number $|P|-1+q(P)$ for a path $P$ and $|P|$ for a cycle. Subtract.
+
+(ii) First let $P$ be a single cell. Then $\omega=2+\delta-\kappa$ and $h(P)=2-q(P)+\delta(P)-\kappa(P)$. Here $q\le2$, and a corner cell has no neighbor in the inner board. So $h(P)\ge\delta(P)$.
+
+Let $P$ have at least two cells, and let $u$ be the number of its upright edges and $E$ the number of all its edges. Two neighbors in $R$ have two common points of $M$ if they form an upright edge, none if they form a skew edge, and one otherwise. Two cells of $S$ with a common point of $M$ are neighbors. So the points of the cells of $P$, counted for each cell, number $2|P|+\delta-\kappa=\omega+2(E+u-z)$. As $E=|P|-1$ for a path and $E=|P|$ for a cycle, we get
+\[
+h(P)=\delta+z+(2-q-\kappa-u)\ \text{ for a path},\qquad h(P)=\delta+z-\kappa-u\ \text{ for a cycle}.
+\]
+The three neighbors of a corner cell are pairwise neighbors, and $(x,1)$ is a neighbor of all other neighbors of $(x,0)$. So a corner cell and the cell of level $0$ of an upright edge have at most one neighbor in $S$, and this lies in $R$. Hence $\kappa=u=0$ for a cycle, and in a path these cells are end cells. An end cell of $P$ has at most one neighbor in $S$ in the inner board. So $q+\kappa+u$ counts each end cell once if it is not loose, and not at all if it is loose. This proves \eqref{eq:h}, and (ii) follows.
+\end{proof}
+
+\emph{Costs.} We say that something \emph{costs} $k$ on a board if it contributes $k$ to the right side of Lemma~\ref{lem:loss}(i) for this board: a free point costs $1$ and a component $P$ costs $h(P)$. Costs that are added always belong to different boards or to different summands.
+
+\emph{Accounting.} Let $S$ be a sparse set on the board of side $n=4J+r$, where $1\le r\le4$. For $0\le j<J$ let $\ell_j$ be the loss, on the concentric board of side $n-4j$, of the set of the cells of $S$ on this board. The sides are $n,n-4,\dots,r+4$. For every edge of $S$ there is exactly one of these boards on which the edge lies with at least one end in the outer ring, or the edge has both ends in the central square of side $r$. Let $\eta$ be the number of edges of the latter kind, and put $\eta_1=0$, $\eta_2=1$, $\eta_3=4$, $\eta_4=8$. Since $\sum_{j<J}4(n-4j-2)=(n^2-r^2)/2$ and $b(n)=(n^2-r^2)/2+\eta_r$, we get
+\begin{equation}\label{eq:acc}
+b(n)-(\text{number of edges of }S)=\ell_0+\ell_1+\dots+\ell_{J-1}+(\eta_r-\eta).
+\end{equation}
+
+\begin{proposition}\label{prop:bound}
+In \eqref{eq:acc} all terms $\ell_j$ and the term $\eta_r-\eta$ are non-negative. So a sparse set on the board of side $n$ has at most $b(n)$ edges; for odd $n$ this is $(n^2-1)/2$. In particular a system on the board of side $n$ has at most $b(n)$ cells.
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{lem:loss} gives $\ell_j\ge0$. We show $\eta\le\eta_r$. Two neighbors lie in a common $2\times2$ square, and such a square contains at most two cells of $S$, so at most one edge. A square of side $r$ contains $(r-1)^2$ of them. This gives $\eta\le0,1,4$ for $r=1,2,3$. For $r=4$ there are at most $8$ cells of $S$ in the central square, and so at most $8$ edges.
+\end{proof}
+
+Note that
+\begin{equation}\label{eq:diff}
+b(n)-b(n-4)=4(n-2).
+\end{equation}
+
+\begin{remark}\label{rem:known}
+For $n\equiv3\pmod4$ Proposition~\ref{prop:bound} is the upper bound $(n^2-1)/2$ of \cite[Theorem~7.2]{Beluhov}. For $n\equiv0\pmod4$, $n\ge8$, a system with $n^2/2$ cells has $\eta=8$, so there are $8$ cells in the central square of side $4$ with all their neighbors there; hence a single cycle has at most $n^2/2-1$ cells, which is the upper bound of \cite[Theorem~7.1]{Beluhov}.
+\end{remark}
+
+\section{Border cells, entries and ends}\label{sec:border}
+
+In this section $U$ is a system on the board of side $n$, $A$ is this board or one of the concentric boards of sides $n-4,n-8,\dots$, its side is $N\ge5$, and all coordinates are those of $A$. Outer ring, inner board and track are those of $A$, and costs are those of the sparse set $U\cap A$.
+
+\step{Border cells}\label{st:border} Let $(x,0)$ with $1\le x\le N-2$ be a cell of $U$ without a neighbor in $U$ outside $A$. Then $(x,1)\notin U$, and $(x,0)$ has one neighbor in $U$ in column $x-1$ and one in column $x+1$. Indeed $(x,1)$ is a neighbor of all other neighbors of $(x,0)$ in $A$, and the neighbors of $(x,0)$ in one column are neighbors of each other. The same holds on the other sides. A corner cell of $A$ has at most one neighbor in $U\cap A$; so if $A$ is the whole board, no corner cell is in $U$.
+
+\step{Entries}\label{st:entry} Let $A$ be not the whole board. An \emph{entry} of $A$ is a cell of $U\cap A$ with a neighbor in $U$ outside $A$; it has level $0$ in $A$. An entry with two such neighbors is \emph{isolated}: it is a component of $U\cap A$. An entry with one such neighbor is an \emph{end}. Its other neighbor in $U$ lies in $A$, has level $0$ or $1$ in $A$, and is denoted by~$f$. An end $(p,0)$ that is not a corner cell is \emph{good} if $f=(p,1)$ and $2\le p\le N-3$, and the same on the other sides; an end in a corner is good if $f$ is not a diagonal cell. All other ends are \emph{bad}. A cell of level $0$ is \emph{next to a corner} if it is a neighbor of a corner cell, like $(1,0)$ or $(0,1)$.
+
+\begin{lemma}\label{lem:ends}
+Let $P$ be a component of the intersection of $U$ with the outer ring of $A$.
+\textup{(i)} If $P$ is an isolated entry, then $h(P)=2$, or $h(P)=1$ in a corner.
+\textup{(ii)} If $P$ contains $k$ bad ends, then $h(P)\ge k$. If moreover $P$ contains a diagonal cell that is not a neighbor of a bad end in $P$, then $h(P)\ge k+1$.
+\textup{(iii)} An entry next to a corner costs at least~$1$.
+So if the loss of $U\cap A$ is $0$, then no point of the track is free, no diagonal cell is in $U$, no entry is isolated and all ends are good.
+\end{lemma}
+
+\begin{proof}
+(i) Here $q=\delta=0$, and $\omega=2$, $\kappa=0$, or $\omega=\kappa=1$ in a corner.
+
+(ii) For $k=0$ use Lemma~\ref{lem:loss}(ii). Let $k\ge1$. An end has only one neighbor in $U\cap A$, and this has level $0$ or $1$. So $P$ is a path with at least two cells, and the bad ends are end cells of $P$ without a neighbor in the inner board. A bad end $(p,0)$ that is not a corner cell is loose if $f\ne(p,1)$. In all other cases, that is, for $f=(p,1)$ with $p\in\{1,N-2\}$ and for a bad end in a corner, $f$ is a diagonal cell. Two bad ends of this second kind do not have the same neighbor $f$, say $(1,1)$: they would be two of the cells $(0,0),(1,0),(0,1)$, neighbors of each other. So by \eqref{eq:h} every bad end contributes $1$ to $h(P)$, as a loose end cell or by its neighbor $f$, and a diagonal cell that is not a neighbor of a bad end contributes $1$ more.
+
+(iii) An entry next to a corner is isolated or a bad end. The last statement follows from (i), (ii) and Lemma~\ref{lem:loss}.
+\end{proof}
+
+\begin{lemma}\label{lem:pair}
+Let $N\ge9$, and let $(1,2)$ and $(2,1)$ both be in $U$.
+\textup{(i)} There is a cost of at least $1$ on the inner board of $A$.
+\textup{(ii)} Let $A$ be the whole board and $K$ the component of $U\cap R$ that contains $(1,2)$ and $(2,1)$. Then either $K$ consists of the cells $(0,1),(1,0),(2,1),(1,2)$ and $h(K)\ge1$, or the outer ring has loss at least $2$.
+The same holds at the other corners.
+\end{lemma}
+
+\begin{proof}
+(i) Consider the point $(3,3)$ of the track of the inner board. The cells that contain it are $(2,2)$, $(2,3)$, $(3,2)$, $(3,3)$. The cell $(2,2)$ is a neighbor of both given cells, which are neighbors of each other, so it is not in $U$. If $(2,3)$ is in $U$, it is an entry of the inner board because of its neighbor $(1,2)$, and it is next to the corner $(2,2)$; the same for $(3,2)$ and $(2,1)$. The cell $(3,3)$ is a diagonal cell of the inner board. So the point is free, or Lemma~\ref{lem:ends}(iii) or Lemma~\ref{lem:loss}(ii) gives a cost.
+
+(ii) The cell $(1,1)$, a neighbor of both cells, is not in $U$. The edge $\{(1,2),(2,1)\}$ is skew, so $h(K)\ge1$ by \eqref{eq:h}. Let one of $(0,1)$, $(1,0)$ be in $U$, say $(0,1)$. By Step~\ref{st:border} its neighbors in $U$ are $(1,0)$ and $(1,2)$, and those of $(1,0)$ are $(0,1)$ and $(2,1)$. So $K$ consists of these four cells. If neither is in $U$, then the point $(1,1)$ is free, since $(0,0)\notin U$ by Step~\ref{st:border}, and the loss is at least~$2$.
+\end{proof}
+
+\section{The structure theorem; strands and gaps}\label{sec:strands}
+
+\begin{theorem}\label{thm:structure}
+Let $n\equiv1\pmod4$, $n\ge13$, or $n\equiv2\pmod4$, $n\ge14$. Let $U$ be a system on the board of side $n$ such that every component of $U$ has a cell of level $0$ or $1$, and let $|U|\ge b(n)-2$. Then $|U|=b(n)-2$, $U$ is a single cycle, and up to a symmetry of the board its cells of levels $0$ and $1$ are the D-ring.
+\end{theorem}
+
+For $n=13$ and $n=14$ this is Proposition~\ref{prop:starts}(a). In this and the next four sections let $n\ge17$, let Theorem~\ref{thm:structure} be true for $n-4$, and let $U$ satisfy its assumptions for $n$. By \eqref{eq:acc}
+\begin{equation}\label{eq:budget}
+\ell_0+\ell_1+\dots+\ell_{J-1}+(\eta_r-\eta)\le2,\qquad\text{all terms}\ge0.
+\end{equation}
+``Contradiction'' mostly means that we have found costs of at least $3$. ``There is no further cost'' means that costs of $2$ have been found, so that all other summands are $0$; the last statement of Lemma~\ref{lem:ends} then applies to every board without a cost.
+
+Let $R$ and $M$ be the outer ring and the track of the board, $B$ the inner board, of side $m=n-4\ge13$, and $T=U\cap B$. Let $B'$ be the inner board of $B$, of side $m-4\ge9$, and $B''$ the inner board of $B'$, of side $m-8\ge5$. Let $R'$ and $M'$ be the outer ring and the track of $B$. We use the coordinates of $B$ from now on: we write $(x,y)$ for the cell $(x+2,y+2)$ and the lattice point $(x+2,y+2)$ of the whole board. So $B=[0,m-1]^2$, $B'=[2,m-3]^2$, $B''=[4,m-5]^2$ as sets of cells, and $R$ has the rows and columns $-2,-1,m,m+1$.
+
+\step{The cells $(-1,0)$ and $(0,-1)$ are not both in $U$, and the same holds at the other corners}\label{st:pair} Suppose they are; they are the cells $(1,2)$, $(2,1)$ of the whole board. By Lemma~\ref{lem:pair} $\ell_0\ge1$ and $\ell_1\ge1$, so both are $1$, $K=\{(-2,-1),(-1,-2),(0,-1),(-1,0)\}$ is a component of $U$, and no point of $M$ is free. The cells $(0,0),(1,0),(0,1),(1,-1),(1,-2)$ are neighbors of cells of $K$ and so not in $U$. The point $(2,-1)$ of $M$ lies in $(2,-2)$ or $(2,-1)$, and $(2,-2)$ would need a neighbor in column $1$ by Step~\ref{st:border}. So the cell $(2,-1)$ is in $U$. Its neighbors are among $(3,-2),(3,-1),(3,0),(2,0)$, and the last three are pairwise neighbors, as are the first two. So exactly one of $(2,0)$, $(3,0)$ is in $U$; it is an entry $e'$ of $B$. In the same way exactly one of $(0,2)$, $(0,3)$ is in $U$.
+
+Let $(1,1)\notin U$. Then the point $(1,1)$ of $M'$ is free, and this is the only cost of $B$; so its entries are good ends. If $e'=(3,0)$, then its only neighbor in $T$ is $(3,1)$, so $(2,1)$ is not in $U$ and the point $(2,1)$ is free, a contradiction. So $e'=(2,0)$ with the neighbor $(2,1)$, and by symmetry $(1,2)\in U$. But the skew edge $\{(1,2),(2,1)\}$ costs at least $1$ on $B$ by \eqref{eq:h}, a contradiction.
+
+Let $(1,1)\in U$. Its two neighbors are among $(2,0),(2,1),(2,2),(1,2),(0,2)$; consecutive cells of this list are neighbors, and so are $(2,1)$, $(1,2)$. So one of the two is $(2,0)$ or $(0,2)$, say $(2,0)=e'$. Then $e'$ is a loose end cell of a component of $T\cap R'$ that contains the diagonal cell $(1,1)$. By \eqref{eq:h} this component costs at least $2$. Contradiction.
+
+\step{Strands}\label{st:strands} Two neighbors in $R$ that share no point of $M$ are $(-1,0)$, $(0,-1)$ or an image of this pair. So by Step~\ref{st:pair} any two neighbors in $U\cap R$ share a point of $M$, and by Step~\ref{st:border} exactly one (cells of $R$ that share two points of $M$ are a border cell and the cell behind it). By Step~\ref{st:border} no corner cell of the board is in $U$. A cell of $U\cap R$ covers a stretch of two consecutive points of the closed track $M$, or of three if it is a diagonal cell of the board; the middle one of the three is then an own point by Step~\ref{st:border}. As no point is in three cells of $U$, the two neighbors of a cell in $U\cap R$ contain different end points of its stretch. Hence along a component of $U\cap R$ the cells follow each other along $M$ in one direction.
+
+If a component is a cycle, it covers all of $M$, and there is no other cell of $U$ in $R$. By assumption every component of $U$ has a cell in $R$, so $U$ is this cycle, and $|U|=4(n-2)-\ell_0<b(n)-2$, a contradiction. So all components of $U\cap R$ are paths. We call them \emph{strands}; let $c\ge1$ be their number. Each has $q=2$, since its end cells have two neighbors in $U$, and they cover disjoint stretches of $M$. The first and the last cell of a strand have level $1$ in the whole board, since they have a neighbor in $B$.
+
+In a strand all points but the first, the last and the middle points of its diagonal cells are in two cells; so $\omega=2+\delta$, $\kappa=0$ and $h=\delta$. A \emph{gap} is the place between the last point of one strand and the first point of the next one (of the same strand if $c=1$). Its \emph{width} $t$ is the number of points between them; these are free. There are $c$ gaps, and by Lemma~\ref{lem:loss}
+\begin{equation}\label{eq:widths}
+\ell_0=\text{sum of the widths of all gaps}+\text{number of diagonal cells of the whole board in $U$}.
+\end{equation}
+
+\step{The part inside}\label{st:inside} The edges with an end in $R$ number $|P|+1$ for a strand $P$. So $|U\cap R|+c=4(n-2)-\ell_0$ and
+\begin{equation}\label{eq:T}
+|T|=|U|-4(n-2)+\ell_0+c.
+\end{equation}
+No component of $U$ lies in $R$, as all strands have $q=2$, and by assumption none lies in $B$. So $T$ is a disjoint union of paths, and a cell of $T$ has two neighbors in $T$ unless it is an entry of $B$. The neighbors in $B$ of a cell $(x,-1)$ are those of the cells $(x-1,0),(x,0),(x+1,0)$ that are in $B$.
+
+\step{The two cells $v$, $v'$ at a gap lie at the same side of the board}\label{st:side} Here $v$ is the last cell of a strand and $v'$ the first cell of the next one; a diagonal cell lies at both its sides. Suppose they do not. As at most $2$ points lie between them, they are up to symmetry $v=(-1,y-2)$, $v'=(x-2,-1)$ with $x,y\ge2$, and there are $x+y-3\le2$ free points between them. By Step~\ref{st:pair} $(x,y)$ is $(2,3)$ or $(3,2)$, say $v=(-1,1)$, $v'=(0,-1)$, and $\ell_0=2$. So there is no further cost. But $(0,0)$, a neighbor of $v$ and $v'$, would be an isolated entry, $(1,1)$ a diagonal cell of $B$, and $(1,0)$ and $(0,1)$, neighbors of $v'$ and $v$, would be entries next to a corner. So none of them is in $U$ and the point $(1,1)$ of $M'$ is free. Contradiction.
+
+So up to symmetry a gap lies at the bottom side, with $v=(s,-1)$ and $v'=(s+2+t,-1)$, where $-1\le s$ and $s+2+t\le m$; strands are read from left to right there. By \eqref{eq:widths} $t\le2$, and $t\le1$ if $v$ or $v'$ is a diagonal cell of the board, that is, if $s=-1$ or $s+2+t=m$.
+
+\step{Strands of one cell}\label{st:single} Let $(s,-1)$ be a strand. It is not diagonal, because $(0,0)$ is the only neighbor of $(-1,-1)$ in $B$. Its two neighbors in $U$ lie in $B$ and are not neighbors of each other, so they are $(s-1,0)$ and $(s+1,0)$. The strand covers two points only, so $c\ge2$, and there are two different gaps beside it. Suppose that one of them, say the right one, has width $0$. Then it ends with $(s+2,-1)$, a neighbor of $(s+1,0)$, so $(s+1,0)$ is isolated. This costs $2$, unless $(s+1,0)$ is a corner cell of $B$, and then $(s+2,-1)$ is a diagonal cell and the cost is $1+1$. The left gap costs at least $1$ besides, by its width or in the same way. Contradiction. So both gaps have width $1$, and there is no further cost. We say that $(s-1,0)$ \emph{belongs} to the left gap and $(s+1,0)$ to the right gap.
+
+An end cell of a strand with at least two cells is an end cell at exactly one gap and has exactly one neighbor in $B$, an entry; we say that this entry \emph{belongs} to this gap. So at every gap of the bottom side there are an entry $e=(p,0)$ that belongs to it and is a neighbor of $v$, and an entry $e'=(p',0)$ that belongs to it and is a neighbor of $v'$. An end belongs to exactly one gap. Besides $e$ the cell $v$ has no neighbor in $T$ to the right of $e$, and besides $e'$ the cell $v'$ has none to the left of~$e'$. From now on $v,v',s,t,e,e',p,p'$ have this meaning; $f$ and $f'$ are the neighbors in $T$ of $e$ and $e'$ if these are ends. By reflection each statement on $e$ also holds for $e'$.
+
+\section{The entries at a gap}\label{sec:entries}
+
+\step{Position}\label{st:position} Let $t\le1$. Every cell $(x,0)$ of $B$ with $s-1\le x\le s+3+t$ is a neighbor of $v$ or $v'$, so by the last remark on $v$ and $v'$ \emph{no cell $(x,0)$ with $p<x<p'$ is in $T$}. We have $s-1\le p\le s+1$ and $s+1+t\le p'\le s+3+t$. \emph{Either $e=e'$, or $2\le p'-p\le4+t$.} It remains to exclude $p'=p+1$. If $t=0$, then one of $e,e'$ would be $(s+1,0)$, a neighbor of $v$ and of $v'$; these have only one neighbor in $T$ each by Step~\ref{st:single}, so it is both $e$ and $e'$, a contradiction. If $t=1$, then $p=s+1$, and $\{e,e'\}$ is a component of $T$ with $q=\delta=0$ and $\omega=2$, $\kappa=0$, $h=2$; or, if one of the two is a corner cell, $\omega=\kappa=1$, $h=1$, but then $v$ or $v'$ is a diagonal cell. In both cases the total cost is at least $3$.
+
+For $t=2$ we have $p\le s+1$ and $p'\ge s+3$.
+
+\step{Isolated entries}\label{st:isolated} The two neighbors in $U$ of an isolated entry are end cells of strands. So either the entry is $e=e'$ at one gap and belongs only to this gap, or it belongs to two gaps. In Step~\ref{st:own} we show that the second case does not occur.
+
+\step{Kinds of ends}\label{st:kinds} Let $e\ne e'$ be an end. We call $e$ \emph{away}, \emph{straight} or \emph{inward} if $f$ lies in the column $p-1$, $p$ or $p+1$. For $e'$ the same is reflected: away means column $p'+1$, inward column $p'-1$. A corner cell of $B$ is not away. Figure~\ref{fig:bad} shows an end that is away and one that is inward.
+
+Let $t\le1$. If $e$ is straight or inward, then $f$ lies in row $1$ by Step~\ref{st:position}. So $e$ is bad exactly if it is away or inward, or straight with $p=1$; note that $p\le p'-2\le m-3$, and that for $e=(0,0)$ the cell $f=(0,1)$ is good and $f=(1,1)$ bad.
+
+Let $t=2$. Then $\ell_0=2$ and there is no further cost; so $e$ and $e'$ are good ends, and neither $v$ nor $v'$ is a diagonal cell. Then both ends are straight, $f=(p,1)$ and $f'=(p',1)$. This also holds in a corner: for $p=0$ we have $s\in\{0,1\}$, so $(1,0)$ is a neighbor of $v$ and not in $T$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.3cm,y=0.3cm]
+\begin{scope}
+\begin{scope}[color=rnglight]\R{0}{1/5,7/7,11/11}\R{1}{0/0,6/6,8/8,10/10,12/12}\foreach \y in {2,...,11}{\R{\y}{0/0,12/12}}\R{12}{1/11}\end{scope}
+\begin{scope}[color=insdark]\R{2}{3/4,8/8,10/10}\R{3}{2/2,5/5,7/7,10/10}\R{4}{3/3,5/5,8/8,10/10}\R{5}{3/3,6/6,8/8,10/10}\R{6}{2/2,5/5,8/8,10/10}\R{7}{2/2,4/4,8/8,10/10}\R{8}{2/2,5/7,10/10}\R{9}{2/2,10/10}\R{10}{3/9}\end{scope}
+\brd{13}\inn{2}{11}
+\Lb[black]{8}{1}{v}\Lb[black]{10}{1}{v'}\Lb{8}{2}{e}\Lb{10}{2}{e'}\Lb{7}{3}{f}\Lb{10}{3}{f'}
+\end{scope}
+\begin{scope}[xshift=4.6cm]
+\begin{scope}[color=rnglight]\R{0}{1/4,6/6,10/11}\R{1}{0/0,5/5,7/7,9/9,12/12}\foreach \y in {2,...,11}{\R{\y}{0/0,12/12}}\R{12}{1/11}\end{scope}
+\begin{scope}[color=insdark]\R{2}{3/3,7/7,10/10}\R{3}{2/2,4/5,8/8,10/10}\R{4}{2/2,6/6,8/8,10/10}\R{5}{3/3,6/6,8/8,10/10}\R{6}{2/2,5/5,8/8,10/10}\R{7}{2/2,4/4,8/8,10/10}\R{8}{2/2,5/7,10/10}\R{9}{2/2,10/10}\R{10}{3/9}\end{scope}
+\brd{13}\inn{2}{11}
+\Lb[black]{7}{1}{v}\Lb[black]{9}{1}{v'}\Lb{7}{2}{e}\Lb{10}{2}{e'}\Lb{8}{3}{f}\Lb{10}{3}{f'}
+\end{scope}
+\begin{scope}[xshift=9.2cm]
+\begin{scope}[color=rnglight]\R{0}{1/7,11/11,14/15}\R{1}{0/0,8/8,10/10,12/13,16/16}\foreach \y in {2,...,14}{\R{\y}{0/0,16/16}}\R{15}{0/0,2/2,4/4,16/16}\R{16}{1/1,5/15}\end{scope}
+\begin{scope}[color=insdark]\R{2}{3/3,5/5,8/8,10/10}\R{3}{2/2,4/4,6/6,9/9,12/13}\R{4}{2/2,6/6,11/11,14/14}\R{5}{2/2,6/6,8/9,12/12,14/14}\R{6}{3/3,7/7,10/10,12/12,14/14}\R{7}{2/2,5/5,9/9,12/12,14/14}\R{8}{2/2,4/4,6/7,10/10,12/12,14/14}\R{9}{2/2,4/4,8/8,10/10,12/12,14/14}\R{10}{2/2,4/4,7/7,10/10,12/12,14/14}\R{11}{2/2,4/4,6/6,9/9,12/12,14/14}\R{12}{2/2,4/4,7/7,10/11,14/14}\R{13}{2/2,4/4,6/6,14/14}\R{14}{2/2,4/4,7/13}\end{scope}
+\brd{17}\inn{2}{15}
+\Lb[black]{8}{1}{v}\Lb[black]{10}{1}{v'}\Lb{8}{2}{e}\Lb{10}{2}{e'}\Lb{9}{3}{f}\Lb{6}{3}{d_0}\Lb{6}{4}{d_1}\Lb{8}{5}{w}\Lb{7}{6}{y}
+\end{scope}
+\end{tikzpicture}
+\caption{Left: $e$ is away. Middle: $e$ is inward. In both cases $e'$ is good, and the induced cycle has $n=13$ and $b(13)-3$ cells. Right: a dent, the path $e,f,e'$, and the cells $d_0,d_1,w,y$ of Section~\ref{sec:dents} with $p=6$, $x_1=4$; here $y$ is an isolated entry of $B''$. This induced cycle ($n=17$) is far from longest: it has $b(17)-12$ cells, and by Section~\ref{sec:dents} no dent occurs in a system with at least $b(17)-2$ cells whose components all meet~$R$.}\label{fig:bad}
+\end{figure}
+
+\section{Between the two entries of a gap}\label{sec:between}
+
+\begin{lemma}\label{lem:between}
+Let $p'-p\ge4$, let no cell $(x,0)$ with $p<x<p'$ be in $T$, and let $e'$ be a straight end. Then $(p'-2,1)\notin T$. The same holds reflected.
+\end{lemma}
+
+\begin{proof}
+Suppose that $d=(p'-2,1)$ is in $T$. The cell $(p'-1,1)$ is a neighbor of $e'$ different from $f'=(p',1)$, so it is not in $T$. The neighbors of $d$ in $T$ are not in row $0$, and $(p'-3,1),(p'-3,2),(p'-2,2)$ are pairwise neighbors; so $d'=(p'-1,2)$ is in $T$, and its neighbors are $d$ and $f'$. The other neighbor $y$ of $d$ is not a neighbor of $d'$, so it is $(p'-3,1)$ or $(p'-3,2)$.
+
+First let $p'\le m-2$. Then $d'$ is an isolated entry of $B'$. If $p'\le m-3$, it is not in a corner since $p'-1\ge3$, and it costs $2$; if $p'=m-2$, it costs $1$ in a corner, and $e'$ is bad. So there is no further cost. Hence $t=0$, $p'=p+4$, and $e$ is a good end with $f=(p,1)$ and $p\ne1$. The cell $(p+1,1)$ is a neighbor of $e$ different from $f$, so $y=(p+1,2)$, a neighbor of $f$ and $d$. If $p\ge2$, then $y$ is an isolated entry of $B'$ different from $d'$. If $p=0$, then $y=(1,2)$ and $d=(2,1)$ form a skew edge. Both are a further cost, a contradiction.
+
+Now let $p'=m-1$. Then $d=(m-3,1)$ and $d'=(m-2,2)$ form a skew edge, which costs at least $1$ on $B$ by \eqref{eq:h}. So $t\le1$ and $p\ge m-6$.
+
+Let $y=(m-4,2)$. It is an entry of $B'$ next to a corner and costs at least $1$. So $t=0$, $p=m-5$, and $e$ is a good end. But then $y$ is a neighbor of $f=(p,1)$ and of $d$, an isolated entry of $B'$ that is not in a corner, and costs $2$. Contradiction.
+
+Let $y=(m-4,1)$ be a neighbor of $e$. Then $p=m-5$ and $f=y=(p+1,1)$, so $e$ is a loose end cell of the component of the skew edge, which costs at least $2$ by \eqref{eq:h}. The point $(m-3,3)$ of the track of $B'$ costs $1$ more: $(m-4,2),(m-3,2),(m-3,3)$ are neighbors of $d$ or $d'$, which have their two neighbors already, so if the point is not free, it lies in $(m-4,3)$, a diagonal cell of $B'$. Contradiction.
+
+Let $y=(m-4,1)$ not be a neighbor of $e$. Then $p=m-6$ and $t=1$. The cost is $2$, so $e$ is a good end with $f=(p,1)$. The other neighbor of $y=(p+2,1)$ is not in row $0$, not a neighbor of $d$, and not $(p+1,1)$, a neighbor of $e$ different from $f$. So it is $(p+1,2)$. This is a neighbor of $f$ and $y$, an isolated entry of $B'$. Contradiction.
+\end{proof}
+
+\step{No entry belongs to two gaps}\label{st:own} Suppose that an entry belongs to two gaps. An end belongs to one gap only, so the entry is isolated.
+
+First let it be a corner cell of $B$, say $(0,0)$; it costs $1$. Its neighbors in $R$ are, in the order along the track, $(1,-1)$, $(0,-1)$, $(-1,-1)$, $(-1,0)$, $(-1,1)$. Exactly two of them, $w$ and $w'$, are in $U$. If there were a gap between $w$ and $w'$ on the short way round the corner, then its two cells, which have level $1$ in the whole board, would be $w$ and $w'$, and $(0,0)$ would belong only to this gap. So $w$ and $w'$ are the two end cells of one strand, which runs round the corner. They are not neighbors, so one of them is $(1,-1)$ or $(-1,1)$; by reflection let $v=(1,-1)$ be the last cell of this strand, at a gap of the bottom side. As $(0,0)$ is the only neighbor of $v$ in $T$, the cells $(1,0),(2,0)$ are not in $T$; nor are $(0,1),(1,1)$, neighbors of $(0,0)$. This gap has $t\le1$, since the total cost is at most $2$. So $v'$ is $(3,-1)$ or $(4,-1)$, and $(3,0)$ is an entry if it is in $T$.
+
+If $(2,1)\notin T$, then the point $(2,1)$ of $M'$ is free. If $(2,1)\in T$, then its neighbors in $T$ are among $(1,2)$, $(3,0)$ and the pairwise neighbors $(2,2),(3,2),(3,1)$. So $(3,0)\in T$ is a bad end, or $(1,2)\in T$ and the edge $\{(1,2),(2,1)\}$ costs $1$ on $B$ and, by Lemma~\ref{lem:pair}(i), $1$ on $B'$. In the last case the total cost is $3$, a contradiction. In the other two it is $2$, there is no further cost, and $(1,2),(2,1)$ are not both in $T$.
+
+The point $(1,2)$ of $M'$ is not free, so $(0,2)$ or $(1,2)$ is in $T$. If $(0,2)\in T$, then it has no neighbor in row $1$ of $T$, since $(0,1),(1,1)\notin T$; so by Step~\ref{st:border} it is an entry, hence a good end, and $(1,2)\in T$. So $(1,2)\in T$ in any case, and $(2,1)\notin T$. The other neighbors of $(1,2)$ are the pairwise neighbors $(0,2),(0,3),(1,3)$ and the neighbors $(2,2),(2,3)$. So $(2,2)$ or $(2,3)$ is in $T$ and an entry of $B'$. It is not $(2,3)$, which is next to a corner of $B'$. So it is $(2,2)$, a good end; its neighbor in $B'$ is not the diagonal cell $(3,3)$ and not $(2,3)$, a neighbor of $(1,2)$, so it is $(3,2)$, and $(3,1)$, a neighbor of $(2,2)$, is not in $T$. Now the point $(3,1)$ of $M'$ can only lie in $(3,0)$, an entry that is no good end because $(3,1)\notin T$. Contradiction.
+
+Now let the entry not be a corner cell; it costs $2$, and there is no further cost. Let it be $(p',0)$. Its two neighbors in $U$ are $(p'-1,-1)$ and $(p'+1,-1)$, and there is no gap between them, since the entry would belong to this gap only. So they are the two end cells of one strand, and the entry is $e'$ at the gap on the left of this strand, with $v'=(p'-1,-1)$. We have $t=0$, so $v=(p'-3,-1)$ is not a neighbor of $e'$, and $e\ne e'$. So $p'\le p+4$ by Step~\ref{st:position}, and $e$ is a good end with $f=(p,1)$. As $e'$ is the only neighbor of $v'$ in $T$, the cells $(p'-2,0)$ and $(p'-1,0)$ are not in $T$, and $p'\ge p+3$. The cell $(p'-1,1)$, a neighbor of $e'$, is not in $T$. Neither is $(p'-2,1)$: if $p'=p+3$, it is a neighbor of $e$ different from $f$, and if $p'=p+4$, use Lemma~\ref{lem:between}, reflected. So the point $(p'-1,1)$ of $M'$ is free. Contradiction.
+
+\step{Gaps of width $2$}\label{st:arch} \emph{Let $t=2$. If $(s+2,0)\notin U$, then $p'=p+2$. If $(s+2,0)\in U$, we have an \emph{arch} (Figure~\ref{fig:moves}, left): $e=(s-1,0)$, $(s-1,1)$, $(s+1,1)$, $(s+2,0)$, $(s+3,1)$, $(s+5,1)$, $e'=(s+5,0)$ are in $U$, and $(s,0),(s,1),(s+1,0),(s+2,1),(s+3,0),(s+4,0),(s+4,1)$ are not.}
+
+Proof. By Steps~\ref{st:position} and~\ref{st:kinds} $p\le s+1$, $p'\ge s+3$, both ends are straight, and there is no cost besides $\ell_0=2$. By Step~\ref{st:single} $v$ and $v'$ have only the neighbors $e$ and $e'$ in $T$.
+
+Let $(s+2,0)\in U$. It has no neighbor in $R$, so by Step~\ref{st:border} it has a neighbor in column $s+1$, and $(s+2,1)\notin U$. It is not a neighbor of $e$, so $p\ne s+1$. If $p=s$, both cells $(s+1,0),(s+1,1)$ are neighbors of $e$ different from $f$. So $p=s-1$. As $(s+1,0)$ is a neighbor of $v$ and not $e$, the cell $(s+1,1)$ is in $U$. The other statements follow by reflection and because $e,e'$ have the only neighbors $f,f'$ in $T$.
+
+Let $(s+2,0)\notin U$. Then no cell $(x,0)$ with $p<x<p'$ is in $T$, because the others are neighbors of $v$ or $v'$. Suppose $p'>p+2$. The point $(p+2,1)$ of $M'$ is not free; $(p+1,0),(p+2,0)$ are not in $U$, and $(p+1,1)$ is not, as a neighbor of $e$; so the cell $(p+2,1)$ is in $U$. It is neither $f'$ nor a neighbor of $e'$; so $p'\ge p+4$, against Lemma~\ref{lem:between}, reflected.\qed
+
+\begin{lemma}\label{lem:cases}
+Let $t\le1$, $e\ne e'$, and let there be a cell $(x,1)$ in $T$ with $p+2\le x\le p'-2$. Then $t=0$, $p'=p+4$, $x=p+2$, $\ell_1=2$, there is no other cost, and one of the following holds:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[\textup{(a)}] $e$ and $e'$ are inward; so $e,(p+1,1),(p+2,1),(p+3,1),e'$ is a component of $T$;
+\item[\textup{(b)}] one of $e,e'$ is inward and the other one is away;
+\item[\textup{(c)}] $e$ and $e'$ are away, and $(p+1,2),(p+1,3),(p+3,2),(p+3,3)$ are in $T$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+By Step~\ref{st:position} Lemma~\ref{lem:between} can be used, and by Step~\ref{st:own} $e$ and $e'$ are ends. Let $t=0$. Then $p'=p+4$ and $x=p+2$. By Lemma~\ref{lem:between} neither $e$ nor $e'$ is straight. So both are away or inward, both are bad, $\ell_1=2$ by Lemma~\ref{lem:ends}, and there is no other cost. If $d=(p+2,1)$ has the neighbor $(p+1,1)$ or $(p+3,1)$ in $T$, then this is a neighbor of $e$ or $e'$, which is then inward. If both are inward, we have (a), and if one is, we have (b). If both are away, then $d$ has its neighbors in row $2$, and these are $(p+1,2)$ and $(p+3,2)$. Here $p\ge1$ and $p'\le m-2$, so they are entries of $B'$, and as $B'$ has loss $0$, they are good ends. So $(p+1,3)$ and $(p+3,3)$ are in $T$; this also holds if $(p+1,2)$ is the corner $(2,2)$ of $B'$, since its neighbor in $B'$ is not $(3,2)$, a neighbor of $d$, and not the diagonal cell $(3,3)$, and the same at the other corner. We have~(c).
+
+Let $t=1$. Then at most one of the ends is bad, say not $e$. So $e$ is straight, and $(p+2,1)\notin T$ by Lemma~\ref{lem:between}. So $p'=p+5$, $x=p+3=p'-2$, and by Lemma~\ref{lem:between} $e'$ is not straight; so it is bad and the total cost is $2$. But the point $(p+2,1)$ of $M'$ is free: $(p+1,0),(p+2,0),(p+2,1)$ are not in $T$, and $(p+1,1)$ is a neighbor of $e$ different from $f=(p,1)$. Contradiction.
+\end{proof}
+
+We call a gap with $t\le1$ and $e\ne e'$ a \emph{dent} if $T$ contains the path $e,(p+1,1),\dots,(p+k,1),e'$ with $p'=p+k+1$ and $k\in\{1,2,3\}$. Both ends are then inward. Case (a) of Lemma~\ref{lem:cases} is the dent with $k=3$.
+
+\begin{equation}\label{eq:alpha}
+\parbox{0.86\textwidth}{Let $t\le1$, $e\ne e'$, and let the gap be no dent. Put $\alpha=p+1$ if $e$ is inward, $\alpha=p$ otherwise; $\alpha'=p'-1$ if $e'$ is inward, $\alpha'=p'$ otherwise. Then $\alpha'-\alpha\ge2$.}
+\end{equation}
+Indeed $p'-p\ge2$. If $p'=p+2$ and $e$ is inward, then $f=(p+1,1)$ is a neighbor of $e'$, so $f'=f$ and we have a dent; the same if $e'$ is inward. If $p'=p+3$ and both are inward, then $f=(p+1,1)$, $f'=(p+2,1)$, a dent. The other cases are clear.
+
+\section{Dents and case (b) do not occur}\label{sec:dents}
+
+Suppose that a gap is a dent or that case (b) of Lemma~\ref{lem:cases} holds at it. The ends $e$ and $e'$ are bad, so by Lemma~\ref{lem:ends} they cost $2$ already, and there is no other cost: $t=0$, all other ends are good, no entry is isolated, no point of $M'$ is free, and $B'$ and $B''$ have loss $0$. By Lemma~\ref{lem:ends}(ii) also no diagonal cell of $B$ is in $T$ unless it is a neighbor of $e$ or $e'$.
+
+By reflection we may assume the following. For a dent $p\ge4$, since $p+(m-1-p')=m-1-(k+1)\ge8$. In case (b) $e$ is inward, and $e'=(p+4,0)$ is away, so $p\le m-6$. In both cases $p\le m-3$ and $f=(p+1,1)$, and the following cells are not in $T$: $(p-1,0)$ and $(p-1,1)$, neighbors of $e$; and $(p,2),(p+1,2),(p+2,2)$, neighbors of $f$, whose two neighbors in $T$ are $e$ and $e'$ or $(p+2,1)$. We derive a contradiction in the following steps; Figure~\ref{fig:bad}, right, shows the cells $d_0,d_1,w,y$.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item[(0)] \emph{It is impossible that $(2,2)$ and $(3,2)$ are both not in $T$.} The point $(3,3)$ of the track of $B'$ is not free, and the diagonal cell $(3,3)$ of $B'$ is not in $T$, so $(2,3)$ is in $T$. It is next to a corner of $B'$, so it is not an entry of $B'$, and by Step~\ref{st:border} it has a neighbor in row $2$ of $B'$, that is $(2,2)$ or $(3,2)$.
+\item[(i)] \emph{$p\ge3$.} If not, we are in case (b). If $p=0$, then the neighbors of $(2,1)$ are $f=(1,1)$ and a cell that is not in row $0$, not a neighbor of $f$ and not $(3,1)$, a neighbor of $e'=(4,0)$ different from $f'$. So $(3,2)$ is in $T$, an entry of $B'$ next to a corner, a contradiction. If $p$ is $1$ or $2$, then $(2,2)$ and $(3,2)$ are among $(p,2),(p+1,2),(p+2,2)$, against (0).
+\item[(ii)] \emph{$p\ge4$, and $d_0=(p-2,1)$ is in $T$.} The point $(p-1,1)$ is not free, so $(p-2,0)$ or $(p-2,1)$ is in $T$. If only $(p-2,0)$ is, then it is not an entry, since it would be a good end with the neighbor $(p-2,1)$; so it has a neighbor in column $p-1$ by Step~\ref{st:border}, a contradiction. So $d_0\in T$. If $p=3$, then $d_0=(1,1)$ would be a diagonal cell of $B$ that is no neighbor of $e$ or $e'$.
+\item[(iii)] The two neighbors of $d_0$ in $U$ are in $T$, and $(p-3,0),(p-3,1),(p-2,0)$ are pairwise neighbors. So $d_0$ has a neighbor in row $2$. Let $d_1=(x_1,2)$ be the rightmost one; $p-3\le x_1\le p-1$. Then $(x,2)\notin T$ for $x_1<x\le p+2$.
+\item[(iv)] \emph{$2\le x_1\le m-5$ and $x_1\ne3$.} If $x_1=1$, then $p=4$, and by (iii) $(2,2)$ and $(3,2)$ are not in $T$, against (0). For $x_1\ge2$ the cell $d_1$ is an entry of $B'$, because of its neighbor $d_0$ and $x_1\le p-1\le m-4$. It is not next to a corner of $B'$, so $x_1\ne3$ and $x_1\ne m-4$.
+\item[(v)] $d_1$ is a good end of $B'$, so $(x_1,3)\in T$; for $x_1=2$ its neighbor in $B'$ is not the diagonal cell $(3,3)$ and not $(3,2)$, by (iii). So the two neighbors of $d_1$ are $d_0$ and $(x_1,3)$, and $(x_1+1,2)$ and $(x_1+1,3)$ are not in $T$.
+\item[(vi)] The point $(x_1+2,3)$ of the track of $B'$ is not free, and $(x_1+2,2)\notin T$, as $x_1+2\le p+1$. So $w=(x_1+2,3)$ is in $T$. Its neighbors are among $(x_1+1,4),(x_1+2,4),(x_1+3,3),(x_1+3,4)$, since $(x_1+3,2)\notin T$ by $x_1+3\le p+2$, and the last three are pairwise neighbors. So $y=(x_1+1,4)$ is in $T$. It is also a neighbor of $(x_1,3)$. So the neighbors of $y$ are $(x_1,3)$ and~$w$.
+\item[(vii)] If $4\le x_1\le m-7$, then $y$ is a cell of level $0$ of $B''$, not in a corner, and both its neighbors are outside $B''$: an isolated entry of $B''$, a contradiction. If $x_1=m-6$, then $w$ is a diagonal cell of $B'$, a contradiction. There remain $x_1=2$, where $y=(3,4)$ and $w=(4,3)$ form a skew edge of $B'$, and $x_1=m-5$, where $(m-5,3)$ and $y=(m-4,4)$ form one. By \eqref{eq:h} this costs at least $1$ on $B'$. Contradiction.
+\end{itemize}
+
+So no gap is a dent, and of Lemma~\ref{lem:cases} only case (c) remains.
+
+\section{The moves and the end of the induction}\label{sec:moves}
+
+At every gap we change $T$ as follows; the text is for a gap of the bottom side. If $e\ne e'$, then $e$ and $e'$ are ends by Step~\ref{st:own}. See Figures~\ref{fig:strands} and~\ref{fig:moves}.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item[] \emph{Move 0}, for $e=e'$: delete $e$.
+\item[] \emph{Move 1}, for $e\ne e'$, if $t\le1$ and no cell $(x,1)$ with $p+2\le x\le p'-2$ is in $T$, or if $t=2$ and there is no arch: delete $e$ if it is straight or inward, keep it if it is away; the same for $e'$. Add the cells $(x,0)$ with $\alpha<x<\alpha'$, where $\alpha,\alpha'$ are as in \eqref{eq:alpha}. There is at least one, by \eqref{eq:alpha}, as there are no dents, and for $t=2$ by Step~\ref{st:arch}, where $\alpha=p$ and $\alpha'=p'=p+2$.
+\item[] \emph{Move 2}, for an arch: delete $e$, $e'$, $(s+2,0)$; add $(s,0)$, $(s+4,0)$.
+\item[] \emph{Move 3}, for case (c) of Lemma~\ref{lem:cases}: delete $(p+2,1)$, keep $e$ and $e'$, add $(p+1,1)$, $(p+3,1)$.
+\end{itemize}
+Let $U'$ be the result, and let $\Delta$ be the change of the number of cells at a gap. Then $\Delta\ge-1$ at every gap, since with Move~1 at most two cells are deleted and at least one is added.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.3cm,y=0.3cm]
+\begin{scope}
+\begin{scope}[color=rnglight]\R{0}{1/2,8/9,12/12}\R{1}{0/0,3/3,7/7,10/11,13/13}\foreach \y in {2,...,12}{\R{\y}{0/0,13/13}}\R{13}{1/12}\end{scope}
+\begin{scope}[color=insdark]\R{2}{2/2,5/5,8/8}\R{3}{2/2,4/4,6/6,8/8,10/10}\R{4}{2/2,4/4,6/6,9/9,11/11}\R{5}{2/2,4/4,7/7,11/11}\R{6}{2/2,4/4,6/6,9/10}\R{7}{2/2,4/4,7/8}\R{8}{2/2,4/4,10/10}\R{9}{2/2,5/9,11/11}\R{10}{2/2,11/11}\R{11}{3/10}\end{scope}
+\brd{14}\inn{2}{12}
+\Lb[black]{3}{1}{v}\Lb[black]{7}{1}{v'}\del{2}{2}\del{5}{2}\del{8}{2}\add{3}{2}\add{7}{2}
+\end{scope}
+\begin{scope}[xshift=5.4cm]
+\begin{scope}[color=rnglight]\R{0}{1/3,7/12}\R{1}{0/0,4/4,6/6,13/13}\foreach \y in {2,...,12}{\R{\y}{0/0,13/13}}\R{13}{1/12}\end{scope}
+\begin{scope}[color=insdark]\R{2}{3/3,7/10}\R{3}{2/2,5/5,11/11}\R{4}{2/2,4/4,6/6,9/9,11/11}\R{5}{2/2,4/4,6/6,8/8,10/10}\R{6}{2/2,4/4,6/6,8/8}\R{7}{2/2,4/4,7/7,10/10}\R{8}{2/2,4/4,9/9,11/11}\R{9}{2/2,5/8,11/11}\R{10}{2/2,11/11}\R{11}{3/10}\end{scope}
+\brd{14}\inn{2}{12}
+\Lb[black]{4}{1}{v}\Lb[black]{6}{1}{v'}\Lb{3}{2}{e}\Lb{7}{2}{e'}\del{5}{3}\add{4}{3}\add{6}{3}
+\end{scope}
+\end{tikzpicture}
+\caption{The special moves; crosses mark deleted cells, frames added ones. Left: Move~2 at an arch. Right: Move~3 in case (c) of Lemma~\ref{lem:cases}. The two induced cycles ($n=14$) illustrate the shapes only and are not near-longest: they have $b(14)-6$ and $b(14)-4$ cells.}\label{fig:moves}
+\end{figure}
+
+\emph{Anchors.} In Move~1 the anchor of $e$ is $e$ if it is kept, and otherwise the cell $f$; the same for $e'$. In Move~2 the anchors are $f=(s-1,1)$, $(s+1,1)$, $(s+3,1)$, $f'=(s+5,1)$. In Move~3 they are $e$, $(p+1,2)$, $(p+3,2)$, $e'$.
+
+\begin{lemma}\label{lem:move}
+$U'$ is a system, and each of its components has a cell of level $0$ or $1$ in $B$.
+\end{lemma}
+
+\begin{proof}
+(1) \emph{One gap.} The new cells are not in $T$; they lie in the columns $p+1,\dots,p'-1$, in row $0$, for Move~3 in row $1$. We show: \emph{among the cells of $T$ that are not deleted at this gap only the anchors are neighbors of new cells of this gap, each of them of exactly one; and a new cell has exactly two neighbors among these cells and the new cells of this gap, and they are not neighbors of each other.} In Move~1 a cell of $T$ in the rows $0,1$ and the columns $p,\dots,p'$ is $e$, $e'$, $f$ or $f'$: for row $0$ see Steps~\ref{st:position} and~\ref{st:arch}; in row $1$ the cells in the columns $p,p+1,p'-1,p'$ are neighbors of $e$ or $e'$, and between these columns there is no cell of $T$ by the condition of Move~1. The cell $f$ lies in column $p-1$ if $e$ is away, and in column $\alpha$ if $e$ is deleted. So the new cells and the two anchors form a path with cells in the consecutive columns $\alpha,\dots,\alpha'$, without other edges, and the two anchors are different and not neighbors, since $\alpha'-\alpha\ge2$. In Move~2 $(s,0)$ has exactly the neighbors $f$ and $(s+1,1)$, and $(s+4,0)$ has $(s+3,1)$ and $f'$. In Move~3 $(p+1,1)$ has exactly the neighbors $e$ and $(p+1,2)$: $(p,1)$ is a neighbor of $e$ different from $f$, and $(p,2),(p+2,2)$ are neighbors of $(p+1,2)$ different from its neighbors $(p+2,1),(p+1,3)$. The same holds for $(p+3,1)$.
+
+(2) \emph{Two gaps.} Move~2 has $\ell_0=2$ and Move~3 has $\ell_1=2$. So if one of these moves occurs, then there is no further cost, and at all other gaps Move~1 is used with both ends good and deleted. Consider two consecutive gaps at the bottom side, with the strand from $(i,-1)$ to $(i',-1)$ between them, the entry $(p'_1,0)$ of the first gap and the entry $(p_2,0)$ of the second gap beside this strand. Then $p'_1\le p_2$: for $i=i'$ this is Step~\ref{st:single}; for $i'\ge i+2$ we have $p'_1\le i+1\le i'-1\le p_2$; and for $i'=i+1$ the entry $(p_1',0)$ is not a neighbor of both cells, so $p'_1=i-1$ and in the same way $p_2=i+2$. The new cells of the first gap have columns at most $p'_1-1$, those of the second at least $p_2+1$. So new cells of different gaps at one side are different and not neighbors.
+
+New cells at different sides could only be equal or neighbors at a corner of $B$, as $(1,0)$, new at the bottom, and $(0,1)$, new at the left side. (An end that is away is not a corner cell, so the new cells of Move~3 are in the columns $2,\dots,m-3$, and then those of all other gaps have level $0$ and are not corner cells.) Then $(0,0)$ is the entry $e$ of the bottom gap and an entry of the left gap, against Step~\ref{st:own}. So new cells of different gaps are never equal or neighbors.
+
+(3) \emph{No anchor is deleted.} The cells $(s+2,0)$ and $(p+2,1)$ deleted in Moves~2 and~3 are not entries, and none of their neighbors in $U$ is an entry; so they are no anchors. A cell deleted by Move~0 has no neighbor in $T$. An end is deleted only at the gap to which it belongs, so a kept end is not deleted. The anchors of Move~2 in row $1$ other than $f,f'$ and those of Move~3 in row $2$ are not entries. Let the anchor $f$ of a deleted end be an end itself, say of $e=(p,0)$ at a bottom gap, $e$ straight or inward. Then $f=(p,1)$ or $(p+1,1)$ has level $0$, and $p\le m-3$; so $e=(0,0)$, $f=(0,1)$, and the neighbor of $f$ in $R$ lies in column $-1$. The gap to which $f$ belongs lies at the left side, and $f$ is its lower entry, because its two entries are different, as $f$ is an end, and so at least $2$ apart. So $(0,0)$, the neighbor of $f$ in $T$, lies on the side of $f$ that is turned away from this gap: there $f$ is away, and it is kept.
+
+(4) \emph{Neighbors.} So every cell of $T$ that is not deleted loses as many neighbors as it gains. It loses a neighbor in $R$, or a deleted cell, exactly where it is an anchor: a kept end at its gap; the neighbor $f$ of a deleted end; the neighbors $(s+1,1),(s+3,1)$ of $(s+2,0)$; and $(p+1,2),(p+3,2)$, those of $(p+2,1)$. By (1) it gains one new cell for each of them. The two neighbors of such a cell in $U'$ are not neighbors of each other. For two new cells at different gaps this holds by (2). For a new cell and an old one it holds because the old neighbors of a new cell are not neighbors of each other, by (1). Two new cells of one gap are not next to the same old cell, by (1). As $U'$ is not empty by \eqref{eq:size} below, it is a system.
+
+(5) \emph{Components.} New cells have level $0$ or $1$ in $B$. A component of $U'$ without a new cell consists of cells of $T$ that have lost no neighbor, so it is a component of $U$ inside $B$, which does not exist.
+\end{proof}
+
+By \eqref{eq:T} and \eqref{eq:diff}
+\begin{equation}\label{eq:size}
+|U'|=|T|+\sum\Delta=|U|-4(n-2)+\ell_0+\sum(\Delta+1)\ge b(n-4)-2+\ell_0+\sum(\Delta+1),
+\end{equation}
+where the sums run over the $c$ gaps.
+
+\begin{proof}[Proof of Theorem~\ref{thm:structure} for $n$]
+By Lemma~\ref{lem:move} and \eqref{eq:size} $U'$ satisfies the assumptions of Theorem~\ref{thm:structure} for the board $B$ of side $n-4$. So $|U'|=b(n-4)-2$, and there is equality in \eqref{eq:size}: $|U|=b(n)-2$, $\ell_0=0$, and $\Delta=-1$ at every gap. Moreover $U'$ is a single cycle, and by a symmetry we may assume that $U'\cap R'$ is the D-ring of $B$. The D-ring touches every point of the track of $B$, and it is one path without corner and diagonal cells, with $\omega=q=2$; so its loss is $0$. All moves change cells of $R'$ only, so $U$ and $U'$ have the same losses on $B',B'',\dots$ and the same $\eta$. By \eqref{eq:acc}, for $U$ and $n$ and for $U'$ and $n-4$, we get $\ell_0+\ell_1=0$. So $\ell_1=0$, and by Lemma~\ref{lem:ends} no entry is isolated and all ends are good. So all gaps have width $0$, Moves~0, 2 and~3 do not occur, and at every gap the move is Move~1 with straight ends, with $p'=p+2$ because of $\Delta=-1$. That is, $e=(p,0)$, $e'=(p+2,0)$ are deleted and $(p+1,0)$ is added, with the neighbors $(p,1),(p+2,1)$ in~$U'$.
+
+The D-ring has only two cells of level $1$, $(2,1)$ and $(4,1)$. One of the cells $(p,1),(p+2,1)$, or of their images for a gap at another side, has level $1$ in $B$. At the left, right and top side this is impossible, since the cell would lie in column $1$ or $m-2$ or in row $m-2$. At the bottom side the possible $p$ are $0,2,4$. For $p=4$ the cell $(6,1)$ and for $p=2$ the cell $(3,0)$ would be in the D-ring, and they are not. So $p=0$, $c=1$, and
+\begin{equation}\label{eq:back}
+T=(U'\setminus\{(1,0)\})\cup\{(0,0),(2,0)\}.
+\end{equation}
+
+The cells $v=(s,-1)$ and $v'=(s+2,-1)$ are neighbors of $(0,0)$ and $(2,0)$, and $s\ne-1$ by $\ell_0=0$ and \eqref{eq:widths}; so $s$ is $0$ or $1$. If $s=1$, then $v$ is a neighbor of both $(0,0)$ and $(2,0)$ and is a strand of one cell; but $c=1$, against Step~\ref{st:single}. So $v=(0,-1)$ and $v'=(2,-1)$; these are the cells $(2,1)$ and $(4,1)$ of the whole board.
+
+The only strand of $U$ has $v'$ as first and $v$ as last cell; its other cells have no neighbor in $T$, and by \eqref{eq:widths} none is diagonal. Every cell $(x,-1)$ with $0\le x\le m-1$ has a neighbor in $T$: row $0$ of $T$ contains all cells but $(1,0),(3,0),(4,0),(m-1,0)$, and there is always another one in the columns $x-1,x,x+1$. The same is true at the other sides, where only corner cells are missing in $T$. So all cells of the strand but $v,v'$ have level $0$ in the whole board. They are not corner cells. By Step~\ref{st:strands} each of them begins at the last point of the cell before it, and the strand covers all points of $M$. So, in the coordinates of the whole board, after $(4,1)$ it runs through all cells of level $0$ from $(5,0)$ round the board to $(1,0)$ except the corner cells, and ends with $(2,1)$. This is the D-ring. As $c=1$, $U$ has one component.
+\end{proof}
+
+\section{The longest cycles}\label{sec:longest}
+
+Let $n$ be as in Theorem~\ref{thm:B}. Let $X_n$ be the set of the induced cycles with $b(n)-2$ cells whose cells of levels $0$ and $1$ are the D-ring, in the position of Section~\ref{sec:intro}. The only symmetry of the D-ring is the identity, since its cells of level $1$ are $(2,1)$ and $(4,1)$.
+
+\begin{lemma}\label{lem:bij}
+For $n\ge17$ the map $U\mapsto U'=(T\setminus\{(0,0),(2,0)\})\cup\{(1,0)\}$, in the coordinates of the inner board $B$, is a bijection from $X_n$ to $X_{n-4}$.
+\end{lemma}
+
+\begin{proof}
+By the proof of Theorem~\ref{thm:structure} the map takes $X_n$ to $X_{n-4}$; the symmetry chosen there is the identity, as the only gap of $U$ is the one between the cells $(2,1)$ and $(4,1)$ of the whole board. By \eqref{eq:back} $U$ is regained from $U'$. Conversely let $C\in X_{n-4}$ be a cycle on $B$. In $C$ the cell $(1,0)$ has the neighbors $(0,1)$ and $(2,1)$. Replace $(1,0)$ by $(0,0)$ and $(2,0)$. These are not neighbors of each other, and in the rest of $C$ the cell $(0,0)$ has only the neighbor $(0,1)$ and $(2,0)$ only $(2,1)$, since $(3,0),(1,1),(3,1)$ are not in the D-ring. Add the D-ring of the whole board. Its cells of level $0$ have no neighbor in $B$; its cell $(0,-1)$ has in $B$ only the neighbor $(0,0)$, as $(1,0)$ is deleted, and $(2,-1)$ only $(2,0)$, as $(3,0)\notin C$. So the new set arises from the cycle $C$ if the cell $(1,0)$ is replaced by the path that consists of $(0,0)$, the D-ring and $(2,0)$, and there are no further pairs of neighbors. Hence it is an induced cycle. The D-ring of side $n$ has $4(n-1)-4-3+2=4n-9$ cells, so the cycle has $|C|+1+4n-9=|C|+4(n-2)=b(n)-2$ cells. It lies in $X_n$, and its image is $C$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+For $n=9$ and $n=10$ see Proposition~\ref{prop:starts}(b). Let $n\ge13$ and let $C$ be an induced cycle with at least $b(n)-2$ cells. It has a cell of level $0$ or $1$; otherwise it lies on a board of side $n-4$ and has at most $b(n-4)=b(n)-4(n-2)<b(n)-2$ cells by Proposition~\ref{prop:bound} and \eqref{eq:diff}. So Theorem~\ref{thm:structure} gives $|C|=b(n)-2$. By Proposition~\ref{prop:starts}(a) and Lemma~\ref{lem:bij} $|X_n|=|X_{n^*}|=\mu>0$, so cycles of this length exist.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+By Theorem~\ref{thm:structure} every longest induced cycle has an image in $X_n$, and only one, as the D-ring has no symmetry but the identity. For the same reason no longest cycle has a symmetry but the identity. So there are $8|X_n|=8\mu$ longest cycles and $\mu$ up to symmetry. This is (b).
+
+For (a) we show by induction that every $U\in X_n$ coincides with $F_n$ in the levels up to $(n-n^*)/2+1$, that is, outside the concentric board of side $n^*-4$. For $n=n^*$ this is the definition of $X_n$. Let $n\ge n^*+4$ and let $C\in X_{n-4}$ be the image of $U$ in Lemma~\ref{lem:bij}. The cells of $U$ of levels $0$ and $1$ are the D-ring, those of levels $2$ and $3$ are the cells of $C$ of levels $0$ and $1$ with $(1,0)$ replaced by $(0,0)$ and $(2,0)$, and the deeper ones are the cells of $C$ of levels $2,3,\dots$. This is how $F_n$ arises from $F_{n-4}$. Statement (c) is Proposition~\ref{prop:starts}(b).
+\end{proof}
+
+\section{The computations}\label{sec:comp}
+
+\begin{proposition}\label{prop:starts}
+\textup{(a)} On the board of side $13$ there are exactly $8969$ systems with at least $82=b(13)-2$ cells: $8718$ with $82$, $244$ with $83$ and $7$ with $84$ cells. On the board of side $14$ there are exactly $6285$ systems with at least $95=b(14)-2$ cells: $6204$ with $95$ and $81$ with $96$ cells. Those in which every component has a cell of level $0$ or $1$ are $552$ systems of $82$ cells and $576$ systems of $95$ cells. Each of these is a single cycle, and its cells of levels $0$ and $1$ are an image of the D-ring; they form $69$ and $72$ classes under the symmetries.
+
+\textup{(b)} The longest induced cycles for $n=9$ have $38=b(9)-2$ cells. There are $1260$ of them, in $166$ classes under the symmetries, and $68$ of them have a non-trivial symmetry; $216$ contain an image of the D-ring. The longest induced cycles for $n=10$ have $47=b(10)-2$ cells. There are $640$ of them, in $80$ classes; $208$ contain an image of the D-ring.
+\end{proposition}
+
+\begin{proof}[Method]
+Three pairwise neighboring cells lie in a $2\times2$ square. So a non-empty set of cells is a system if and only if every $2\times2$ square contains at most two of its cells and every cell has exactly two neighbors in it. A program builds the sets row by row. After $k$ rows the possible continuations depend only on the cells in row $k$ and, for each of them, on the number of its neighbors still missing. For each such state the program computes the greatest number of cells in the first $k$ rows and in the remaining rows. Then it lists all systems with at least $b(n)-2$ cells, and it follows a state only if the cells so far and the best continuation reach this number. So the list is complete. A second program tests each listed set from its cells alone, determines its components, compares the cells of levels $0$ and $1$ with the eight images of the D-ring, and counts the classes.
+\end{proof}
+
+The numbers of cycles one cell shorter than the longest still grow in the range that we computed.
+
+\begin{proposition}\label{prop:shorter}
+The number of induced cycles of length $n^2/2-2$ is $532$, $1704$, $2688$ for $n=8,12,16$. The number of induced cycles of length $n^2/2-4$ is $12936$ for $n=10$ and $24392$ for $n=14$.
+\end{proposition}
+
+This is an exact count by a dynamic program that decides the cells one by one and keeps, for the cells along the boundary of the decided part, the number of neighbors still missing and the pairing of the ends of the paths, so that only single cycles are counted.
+
+\paragraph{Verification.} The lists for $n=13$ and $n=14$ were computed by three programs with different search methods and no common search code. The first is the one described above. The second decides the cells one by one and prunes with a bound on the number of cells that the undecided part can hold. The third works by rows, but it does not count cells: it adds up the losses of all rings as sums of local terms, by Lemma~\ref{lem:loss}, and gives up a partial set when its loss exceeds $2$. All three give the numbers in Proposition~\ref{prop:starts}(a). The numbers for $n=9$ and $n=10$ were found by the first and the third program. The numbers in Proposition~\ref{prop:shorter} were found by two programs with no common search code; one decides the cells one by one, and the other builds the cycles from the center outward, ring by ring.
+
+As a check of Theorem~\ref{thm:structure} that does not use its proof, the first program also listed all systems with at least $b(n)-2$ cells for $n=17$ ($14236$, $328$ and $7$ systems with $142$, $143$ and $144$ cells) and $n=18$ ($8392$ and $81$ systems with $159$ and $160$ cells). Those in which every component has a cell of level $0$ or $1$ are $552$ and $576$ single cycles with $b(n)-2$ cells, all with the D-ring, in $69$ and $72$ classes. The third program confirms the list for $n=17$, which it computes up to the reflection in the middle row.
+
+\paragraph{Formalization.} The supplementary material contains Lean~4 proofs of the following statements: explicit induced cycles of length $82$ for $n=13$ and of length $95$ for $n=14$, with the D-ring as their cells of levels $0$ and $1$ (\texttt{cycle13}, \texttt{cycle14}); the step from side $n$ to side $n+4$ in the proof of Lemma~\ref{lem:bij}, which adds a new D-ring (\texttt{frame\_step}); the lower bound of Theorem~\ref{thm:A} for all $n\ge13$ in the two classes, which follows from them (\texttt{lower\_bound}); that the loss of a ring is not negative, that is, at most $4(N-2)$ edges of a sparse set have an end in the outer ring (\texttt{ring\_loss}); and Proposition~\ref{prop:bound} (\texttt{edge\_bound\_all}). The proof of \texttt{ring\_loss} differs from that of Lemma~\ref{lem:loss}: it assigns the ends of the edges to the points of the track by a local rule that is checked over all neighborhoods of a cell. The structure theorem, the upper bounds and the numbers of cycles in Theorems~\ref{thm:A} and~\ref{thm:B} are not formalized.
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+How does the number of induced cycles of length $a(n)-1$ grow with $n$ in the classes $n\equiv0,1,2\pmod4$, and is there a structure theorem for them? Proposition~\ref{prop:shorter} gives the first values for even $n$. For $n\equiv1,2$ one would have to allow a total loss of $3$ in Theorem~\ref{thm:structure}; for $n\equiv0$ the total loss is $2$, but the theorem does not treat this class.
+\end{question}
+
+\begin{question}
+What is the greatest length of an induced cycle in the king graph of an $m\times n$ board with $m\ne n$? The loss of a ring can be defined in the same way there, but the center of the board is a strip.
+\end{question}
+
+\begin{question}
+Is there a proof of Theorem~\ref{thm:structure} for $n=13$ and $n=14$ without a computer, or a description of the $69$ and $72$ cycles that explains these numbers?
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/jj07}, contains the $69$ and $72$ longest cycles for $n=13$ and $n=14$ up to symmetry, the cells of all sets shown in the figures, the programs that produce the lists of Proposition~\ref{prop:starts} and the lists for $n=17$ and $n=18$, the programs that count the cycles of Proposition~\ref{prop:shorter}, the program that tests every listed set, controls that must fail, and the Lean~4 formalization described in Section~\ref{sec:comp}. The programs write out every listed system by its cells, and each is tested from these cells alone.
+
+{\small\begin{thebibliography}{9}
+
+\bibitem{Beluhov} N. Beluhov, Snake paths in king and knight graphs, \emph{Enumerative Combinatorics and Applications} \textbf{3}(2) (2023), Article S2R16. \url{https://doi.org/10.54550/ECA2023V3S2R16}
+
+\bibitem{IPW} E. J. Ionascu, D. Pritikin and S. E. Wright, $k$-dependence and domination in kings graphs, \emph{American Mathematical Monthly} \textbf{115}(9) (2008), 820--836. \url{https://doi.org/10.1080/00029890.2008.11920596}
+
+\bibitem{Knuth} D. E. Knuth, \emph{The Art of Computer Programming, Volume 4B: Combinatorial Algorithms, Part 2}, Addison-Wesley, 2023.
+
+\bibitem{Mutze} T. M\"utze, Combinatorial Gray codes---an updated survey, \emph{Electronic Journal of Combinatorics} (2023), Dynamic Survey DS26. \url{https://doi.org/10.37236/11023}
+
+\bibitem{OEIS} OEIS Foundation Inc., Entry A357501, Length of longest induced cycle in the $n\times n$ king graph, \emph{The On-Line Encyclopedia of Integer Sequences}. \url{https://oeis.org/A357501}
+
+\end{thebibliography}}
+
+\end{document}
